@@ -1,0 +1,198 @@
+@let v = view();
+<summary>
+  Vzory a patenty <small>{{ v.mainName }}</small>
+</summary>
+<div>
+  <div class="f">
+    <label for="p-main">Hlavný vzor celého výrobku</label>
+    <select
+      appPatternSelect
+      id="p-main"
+      [list]="v.patterns"
+      [value]="v.main"
+      [twoBeds]="v.two"
+      (pick)="store.setMainPattern($event)"
+    ></select>
+  </div>
+  @if (own(v.main, v.patterns)) {
+    <div appStripes [id]="v.main" (pick)="store.setMainPattern($event)"></div>
+  }
+  @if (v.hasHems) {
+    <div class="f">
+      <label for="p-hem">Všetky lemy</label>
+      <select
+        appPatternSelect
+        id="p-hem"
+        [list]="v.hems"
+        [value]="v.hem"
+        [twoBeds]="v.two"
+        (pick)="setHem($event)"
+      ></select>
+    </div>
+    @if (own(v.hem, v.hems)) {
+      <div appStripes [id]="v.hem" (pick)="setHem($event)"></div>
+    }
+  }
+  @if (v.parts.length) {
+    <span class="lab">Každý diel zvlášť</span>
+  }
+  @for (p of v.parts; track p.id) {
+    <details class="in pz">
+      <summary>
+        {{ p.title }} <small>{{ p.summary }}</small>
+      </summary>
+      @if (p.hem) {
+        <div class="f">
+          <label [for]="'h-' + p.id">{{ p.hem }}</label>
+          <select
+            appPatternSelect
+            [id]="'h-' + p.id"
+            empty="ako ostatné lemy"
+            [list]="v.hems"
+            [value]="p.ownHem"
+            [twoBeds]="v.two"
+            (pick)="setPartHem(p.id, $event)"
+          ></select>
+        </div>
+        @if (own(p.ownHem, v.hems)) {
+          <div appStripes [id]="p.ownHem" (pick)="setPartHem(p.id, $event)"></div>
+        }
+      }
+      @if (p.zones) {
+        @for (z of p.zoneList; track $index; let i = $index) {
+          @if (i) {
+            <div class="zr">
+              <label [for]="'y-' + p.id + '-' + i">od výšky</label>
+              <span class="inp">
+                <input
+                  #y
+                  [id]="'y-' + p.id + '-' + i"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [appValue]="value(z.y)"
+                  (input)="setZoneHeight(p.id, i, y.value)"
+                /><i>cm</i>
+              </span>
+              <select
+                appPatternSelect
+                empty="ako hlavný vzor"
+                [attr.aria-label]="p.title + ', vzor od tejto výšky'"
+                [list]="v.patterns"
+                [value]="z.p"
+                [twoBeds]="v.two"
+                (pick)="setZonePattern(p.id, i, $event)"
+              ></select>
+              <button
+                type="button"
+                class="btn"
+                aria-label="Odobrať tento vzor"
+                (click)="removeZone(p.id, i)"
+              >
+                ✕
+              </button>
+            </div>
+          } @else {
+            <div class="f">
+              <label [for]="'z-' + p.id">Vzor{{ p.zoneList.length > 1 ? ' od spodku' : '' }}</label>
+              <select
+                appPatternSelect
+                [id]="'z-' + p.id"
+                empty="ako hlavný vzor"
+                [list]="v.patterns"
+                [value]="z.p"
+                [twoBeds]="v.two"
+                (pick)="setZonePattern(p.id, 0, $event)"
+              ></select>
+            </div>
+          }
+          @if (own(z.p, v.patterns)) {
+            <div appStripes [id]="z.p" (pick)="setZonePattern(p.id, i, $event)"></div>
+          }
+        }
+        <div class="row zb">
+          <button type="button" class="btn" (click)="addZone(p.id)">Pridať vzor vyššie</button>
+          @if (p.id === 'pred' && v.hasBack) {
+            <button type="button" class="btn" (click)="copyToBack()">Rovnako aj zadný diel</button>
+          }
+        </div>
+      }
+    </details>
+  }
+  @if (v.round) {
+    <p class="hint">
+      Pletie sa do kruhu na oboch lôžkach, preto je pletenina hladká. Ak chcete patent, zvoľte ho
+      ako hlavný vzor alebo v časti Strih zmeňte pletenie na naplocho.
+    </p>
+  }
+  @if (v.multi) {
+    <span class="lab" id="l-keep">Počet očiek pri zmene vzoru</span>
+    <div
+      appSegment
+      aria-labelledby="l-keep"
+      [items]="keepChoices"
+      [value]="v.st.opt.keep"
+      (pick)="store.setOption('keep', $event)"
+    ></div>
+    <p class="hint">
+      {{
+        v.st.opt.keep === 'y'
+          ? 'Počet očiek zostane rovnaký, určí ho hlavný vzor. Pružnejšie patenty sa stiahnu, napríklad v páse.'
+          : 'Diel bude mať v každom vzore šírku podľa mier, preto sa pri zmene očká pridajú alebo uberú.'
+      }}
+    </p>
+  }
+</div>
+@if (v.others.length) {
+  <div>
+    <h3 class="mg">Vzorky ostatných vzorov</h3>
+    <p class="hint">
+      Každý vzor má inú hustotu. Upleťte z neho vzorku tou istou priadzou a zadajte ju tu. Kým pole
+      nevyplníte, počítam s odhadom.
+    </p>
+    <div id="pat-g">
+      @for (o of v.others; track o.id) {
+        <h3 class="mg">
+          {{ o.label }}
+          @if (!o.big) {
+            <small>len na leme</small>
+          }
+        </h3>
+        <div class="two">
+          @if (o.big) {
+            <div class="f">
+              <label [for]="'pg-s-' + o.id">Očká na 10 cm</label>
+              <span class="inp">
+                <input
+                  #s
+                  [id]="'pg-s-' + o.id"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [placeholder]="o.sHint"
+                  [appValue]="o.s10"
+                  (input)="setSwatch(o.id, 's10', s.value)"
+                />
+              </span>
+            </div>
+          }
+          <div class="f">
+            <label [for]="'pg-r-' + o.id">Riadky na 10 cm</label>
+            <span class="inp">
+              <input
+                #r
+                [id]="'pg-r-' + o.id"
+                inputmode="decimal"
+                autocomplete="off"
+                [placeholder]="o.rHint"
+                [appValue]="o.r10"
+                (input)="setSwatch(o.id, 'r10', r.value)"
+              />
+            </span>
+          </div>
+        </div>
+        @if (o.count) {
+          <p class="hint">{{ o.count }}</p>
+        }
+      }
+    </div>
+  </div>
+}

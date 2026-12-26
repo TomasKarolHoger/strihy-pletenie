@@ -1,0 +1,25 @@
+@for (group of groups(); track group.title) {
+  @if (group.title) {
+    <h3 class="mg">{{ group.title }}</h3>
+  }
+  <div class="two">
+    @for (f of group.items; track f.k) {
+      <div class="f">
+        <label [for]="target() + '-' + f.k">{{ f.l }}</label>
+        <span class="inp" [class.bad]="f.low" [class.mod]="f.edited">
+          <input
+            #el
+            [id]="target() + '-' + f.k"
+            [attr.inputmode]="f.neg ? 'text' : 'decimal'"
+            autocomplete="off"
+            [appValue]="f.text"
+            (input)="set(f.k, el.value)"
+          /><i>cm</i>
+        </span>
+        @if (f.back) {
+          <button type="button" class="back" (click)="restore(f.k)">{{ f.back }}</button>
+        }
+      </div>
+    }
+  </div>
+}

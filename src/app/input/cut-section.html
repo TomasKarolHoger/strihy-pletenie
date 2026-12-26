@@ -1,0 +1,52 @@
+@let v = view();
+<summary>
+  Strih <small>{{ v.summary }}</small>
+</summary>
+<div>
+  @for (c of v.controls; track c.name + c.label) {
+    <span class="lab">{{ c.label }}</span>
+    <div
+      appSegment
+      [attr.aria-label]="c.label"
+      [items]="c.items"
+      [value]="c.value"
+      (pick)="store.setOption(c.name, $event)"
+    ></div>
+  }
+  @if (v.kind === 'hat') {
+    <label class="chk">
+      <input
+        #fold
+        type="checkbox"
+        [checked]="v.st.opt.fold"
+        (change)="store.setFlag('fold', fold.checked)"
+      />
+      Ohrnutý okraj (upletie sa dvojnásobná výška)
+    </label>
+  }
+  @if (v.kind === 'brim') {
+    <label class="chk">
+      <input
+        #dbl
+        type="checkbox"
+        [checked]="v.st.opt.dbl"
+        (change)="store.setFlag('dbl', dbl.checked)"
+      />
+      Dvojitá krempa, aby držala tvar
+    </label>
+  }
+  @if (v.seam) {
+    <label class="chk">
+      <input
+        #seam
+        type="checkbox"
+        [checked]="v.st.opt.seam"
+        (change)="store.setFlag('seam', seam.checked)"
+      />
+      Pridať na každý kraj 1 očko na šev
+    </label>
+  }
+  @if (v.flatOnly) {
+    <p class="hint">Patent potrebuje obe lôžka, preto sa pletie naplocho a zošije.</p>
+  }
+</div>

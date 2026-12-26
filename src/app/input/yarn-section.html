@@ -1,0 +1,103 @@
+@let y = yarn();
+<summary>
+  Priadza <small>{{ y.name }}</small>
+</summary>
+<div class="f">
+  <label for="y-name">Názov priadze</label>
+  <input
+    #name
+    class="txt"
+    id="y-name"
+    maxlength="60"
+    autocomplete="off"
+    [appValue]="y.name || ''"
+    (input)="set('name', name.value)"
+  />
+</div>
+<div class="two">
+  <div class="f">
+    <label for="y-kind">Druh</label>
+    <select #kind id="y-kind" [appValue]="y.kind || ''" (change)="set('kind', kind.value)">
+      <option value="">Nevybraný</option>
+      @for (k of kinds; track k) {
+        <option [value]="k">{{ k }}</option>
+      }
+    </select>
+  </div>
+  <div class="f">
+    <label for="y-m100">Hrúbka, metrov v 100 g</label>
+    <span class="inp">
+      <input
+        #m100
+        id="y-m100"
+        inputmode="decimal"
+        autocomplete="off"
+        [appValue]="value(y.m100)"
+        (input)="setNumber('m100', m100.value)"
+      /><i>m</i>
+    </span>
+  </div>
+  <div class="f">
+    <label for="y-ply">Počet nití spolu</label>
+    <select #ply id="y-ply" [appValue]="'' + (y.ply || 1)" (change)="set('ply', +ply.value)">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+    </select>
+  </div>
+  <div class="f">
+    <label for="y-tens">Číslo hustoty na vozíku</label>
+    <input
+      #tens
+      class="txt"
+      id="y-tens"
+      maxlength="8"
+      autocomplete="off"
+      [appValue]="y.tens || ''"
+      (input)="set('tens', tens.value)"
+    />
+  </div>
+</div>
+@if (hint()) {
+  <p class="hint">{{ hint() }}</p>
+}
+<span class="lab">Celá vzorka, z nej počítam spotrebu</span>
+<div class="two">
+  @for (f of swatchFields; track f[0]) {
+    <div class="f">
+      <label [for]="'y-' + f[0]">{{ f[1] }}</label>
+      <span class="inp">
+        <input
+          #el
+          [id]="'y-' + f[0]"
+          inputmode="decimal"
+          autocomplete="off"
+          [appValue]="value(y[f[0]])"
+          (input)="setNumber(f[0], el.value)"
+        /><i>{{ f[2] }}</i>
+      </span>
+    </div>
+  }
+</div>
+<span class="lab">Farba na nákrese</span>
+<div class="clr">
+  @for (c of colors; track c[0]) {
+    <button
+      type="button"
+      [style.background]="c[0]"
+      [attr.aria-label]="c[1]"
+      [title]="c[1]"
+      [attr.aria-pressed]="c[0] === store.project().col"
+      (click)="setColor(c[0])"
+    ></button>
+  }
+  <input
+    #custom
+    type="color"
+    aria-label="Iná farba"
+    title="Iná farba"
+    [appValue]="store.project().col"
+    (input)="setColor(custom.value, 'col')"
+  />
+</div>
