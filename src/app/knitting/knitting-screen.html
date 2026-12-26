@@ -1,0 +1,120 @@
+@let v = view();
+<div class="kn">
+  <div class="pt" role="tablist" aria-label="Diely" (keydown)="moveTab($event)">
+    @for (p of v.pieces; track p.id) {
+      <button
+        type="button"
+        role="tab"
+        [class.ok]="p.done"
+        [attr.aria-selected]="p.id === v.p.id"
+        [tabindex]="p.id === v.p.id ? 0 : -1"
+        (click)="show(p.id)"
+      >
+        {{ p.name }}
+        @if (p.qty > 1) {
+          <small>{{ p.qty }}×</small>
+        }
+      </button>
+    }
+  </div>
+  @if (v.p.secs.length > 1) {
+    <div class="sx" role="group" aria-label="Časti dielu">
+      @for (s of v.p.secs; track $index; let j = $index) {
+        <button
+          type="button"
+          [class.ok]="v.done || j < v.i"
+          [attr.aria-current]="j === v.i && !v.done ? 'true' : null"
+          (click)="openSection(j)"
+        >
+          {{ s.title }}
+        </button>
+      }
+    </div>
+  }
+  <div class="cnt">
+    <div class="dg" role="img" [attr.aria-label]="'Stav počítadla ' + v.rc">
+      @for (d of v.digits; track $index) {
+        <b>{{ d }}</b>
+      }
+    </div>
+    <div class="of">
+      <b>Vozík {{ v.carriageRight ? 'vpravo' : 'vľavo' }}</b
+      >{{ v.s.title }}{{ v.s.rep ? ' ' + v.op + ' z ' + v.s.rep : '' }} končí pri {{ rc3(v.s.rc1) }}
+      @if (v.p.qty > 1) {
+        <br />Kus {{ v.kus }} z {{ v.p.qty }}
+      }
+    </div>
+  </div>
+  <div aria-live="polite">
+    @for (c of v.cards; track $index) {
+      <div class="now" [class.do]="c.kind === 'do'" [class.miss]="c.kind === 'miss'">
+        <h3>{{ c.title }}</h3>
+        @for (line of c.lines; track $index) {
+          <p [class.sm]="line.small">{{ line.text }}</p>
+        }
+        @if (c.steps) {
+          <ol>
+            @for (t of c.steps; track $index) {
+              <li>{{ t }}</li>
+            }
+          </ol>
+        }
+        @if (c.missed?.length) {
+          <ul>
+            @for (m of c.missed; track $index) {
+              <li>
+                <span class="rc">{{ rc3(m.rc) }}</span> {{ m.t }}
+              </li>
+            }
+          </ul>
+        }
+        @if (c.more) {
+          <p class="sm">{{ c.more }}</p>
+        }
+        @if (c.warning) {
+          <p class="sm">{{ c.warning }}</p>
+        }
+        @if (c.undoTo !== undefined) {
+          <button type="button" class="btn" (click)="undoJump(c.undoTo)">
+            Vrátiť na {{ rc3(c.undoTo) }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+  @if (v.next) {
+    <p class="nxt">{{ v.next }}</p>
+  }
+  <details class="in">
+    <summary>Nastaviť počítadlo</summary>
+    <div class="row">
+      <span class="inp" style="width: 126px">
+        <input #counter inputmode="numeric" autocomplete="off" aria-label="Nový stav počítadla" />
+      </span>
+      <button type="button" class="btn" (click)="setCounter(counter.value)">Nastaviť</button>
+      <button type="button" class="btn" (click)="restart()">Diel od začiatku</button>
+    </div>
+    <p class="hint">
+      Na počítači pridáva riadok medzerník alebo šípka doprava, šípka doľava uberá.
+    </p>
+  </details>
+  <div class="ctl">
+    <div class="jmp" role="group" aria-label="Posun o viac riadkov naraz">
+      @for (n of [10, 20, 30]; track n) {
+        <button
+          type="button"
+          [attr.aria-label]="'O ' + n + ' riadkov dopredu'"
+          [disabled]="v.jumpDisabled"
+          (click)="jump(n)"
+        >
+          +{{ n }}
+        </button>
+      }
+    </div>
+    <button type="button" aria-label="O riadok späť" [disabled]="v.downDisabled" (click)="down()">
+      −1
+    </button>
+    <button type="button" class="up" [disabled]="v.upDisabled" (click)="up()">{{ v.up }}</button>
+  </div>
+</div>
+<div class="kp" #picture></div>

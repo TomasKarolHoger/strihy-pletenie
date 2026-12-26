@@ -9,4 +9,4 @@ export { DEFSIZE, fields, sizesFor } from './measurements';
 export { SIGN, flat, patAt, sim } from './section';
 export { GA0, fix, fresh } from './state';
 export { hemFix, hemInfo, hemOk, isPat, isRib, onBeds, pat } from './stitches';
-export { intro, onAll, patHow, steps, table } from './texts';
+export { endText, intro, onAll, patHow, steps, swapText, table } from './texts';

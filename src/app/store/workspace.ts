@@ -31,12 +31,22 @@ export interface Swatch {
   data: Pick<Project, 'mach' | 'two155' | 'ga' | 'yarn' | 'col' | 'pg'> & { pat: string };
 }
 
+/** Where the knitting of one piece is: section, row counter, repeat and copy. */
+export interface Progress {
+  i?: number;
+  rc?: number;
+  op?: number;
+  kus?: number;
+  done?: boolean;
+}
+
 interface Saved {
   name: string;
   sample: boolean;
   project: Project;
   swatches: Swatch[];
   piece?: string;
+  progress?: Record<string, Progress>;
 }
 
 function load(): Saved {
@@ -113,6 +123,14 @@ export class Workspace {
   readonly toast = signal('');
   private readonly chosenPiece = signal(this.initial.piece ?? '');
   readonly result = computed(() => compute(effective(this.project())));
+  /* kept per garment: pieces of different garments share their ids */
+  private readonly saved = signal<Record<string, Progress>>(this.initial.progress ?? {});
+  /** Knitting progress of the pieces of the chosen garment. */
+  readonly progress = computed(() => {
+    const prefix = this.project().g + ':';
+    const own = Object.entries(this.saved()).filter(([key]) => key.startsWith(prefix));
+    return Object.fromEntries(own.map(([key, value]) => [key.slice(prefix.length), value]));
+  });
   /** The piece whose instructions are shown. */
   readonly piece = computed(() => {
     const pieces = this.result().pieces;
@@ -138,6 +156,7 @@ export class Workspace {
         project: this.project(),
         swatches: this.swatches(),
         piece: this.chosenPiece(),
+        progress: this.saved(),
       };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
@@ -154,6 +173,11 @@ export class Workspace {
 
   showPiece(id: string) {
     this.chosenPiece.set(id);
+  }
+
+  setProgress(piece: string, progress: Progress) {
+    const key = this.project().g + ':' + piece;
+    this.saved.update((all) => ({ ...all, [key]: progress }));
   }
 
   notify(message: string) {
@@ -196,6 +220,8 @@ export class Workspace {
 
   setGarment(id: string) {
     if (id === this.project().g) return;
+    /* another garment starts with its first piece */
+    this.chosenPiece.set('');
     this.change((st) => {
       if (KIND[id] !== KIND[st.g]) {
         st.over = {};
