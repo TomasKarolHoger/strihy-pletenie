@@ -5,6 +5,8 @@ Live at https://tomaskarolhoger.github.io/strihy-pletenie/
 
 - `legacy/` is the current single-file tool. It is what GitHub Pages serves for now.
 - `src/` is the Angular and Tailwind CSS app that will replace it step by step.
+- `src/app/pattern/` is the calculation. A test requires the same output as `legacy/`, so a change
+  in the calculation has to be made in both.
 
 ## Development
 
@@ -14,5 +16,8 @@ npm start      # http://localhost:4200
 npm test
 npm run build
 ```
+
+The app under construction is published next to the current tool, at
+https://tomaskarolhoger.github.io/strihy-pletenie/next/. It keeps its own data in the browser.
 
 Every pull request is tested and built. Every merge to `main` is published to GitHub Pages.
