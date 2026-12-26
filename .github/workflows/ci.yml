@@ -22,10 +22,18 @@ jobs:
       - run: npm test -- --watch=false
       - run: npm run build
       # The current tool stays live until the Angular app replaces it.
+      # The app under construction is published next to it, in next/.
+      - name: Assemble the site
+        if: github.ref == 'refs/heads/main'
+        run: |
+          npm run build -- --base-href "/${GITHUB_REPOSITORY#*/}/next/"
+          mkdir site
+          cp -r legacy/. site/
+          cp -r dist/strihy-pletenie/browser site/next
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
-          path: legacy
+          path: site
 
   deploy:
     if: github.ref == 'refs/heads/main'
