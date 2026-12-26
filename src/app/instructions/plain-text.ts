@@ -4,7 +4,7 @@ import type { Project, compute } from '../pattern';
 import { CUT_CONTROLS, cutContext } from '../input/cut-controls';
 import { partText } from '../input/pattern-section';
 import { low1 } from '../store/text';
-import { effective } from '../store/workspace';
+import { effective } from '../store/effective';
 import { facts, states, twin, usage } from './facts';
 
 type Result = ReturnType<typeof compute>;

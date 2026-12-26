@@ -156,7 +156,7 @@ export class InstructionsScreen {
   }
 
   async copy() {
-    const title = this.store.name().trim() || this.store.autoName();
+    const title = this.store.title();
     const text = plainText(title, this.store.project(), this.store.result());
     try {
       await navigator.clipboard.writeText(text);

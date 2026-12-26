@@ -3,7 +3,7 @@ import { cap1, endText, intro, isRib, och, pl, rc3, swapText, table } from '../p
 import type { Piece, Project, Section, compute } from '../pattern';
 import { edges } from '../instructions/drawing';
 import { decFor } from '../instructions/facts';
-import type { Progress } from '../store/workspace';
+import type { Progress } from '../store/docs';
 
 type Result = ReturnType<typeof compute>;
 

@@ -107,4 +107,48 @@ describe('input screen', () => {
     expect(page.textContent).toContain('Posunuté z');
     expect(store.progress()[store.piece().id].rc).toBe(10);
   });
+
+  it('saves changes, starts a new project for another garment and reopens the old one', async () => {
+    const { page, button, type, settle, store } = await render();
+    await type('over-len', '70');
+    button('Čiapka').click();
+    await settle();
+    expect(store.id()).toBeNull();
+    expect(store.projects().length).toBe(1);
+    expect(store.projects()[0][1].st.over['len']).toBe(70);
+
+    button('Uložiť').click();
+    await settle();
+    expect(store.projects().length).toBe(2);
+    store.open(store.projects()[1][0]);
+    await settle();
+    expect(store.project().g).toBe('sveter');
+    expect(page.querySelectorAll('.pr li').length).toBe(2);
+  });
+
+  it('moves projects and swatches through the export file', async () => {
+    const { button, settle, store } = await render();
+    button('Uložiť túto vzorku').click();
+    await settle();
+    const file = store.exportAll();
+    store.remove(store.projects()[0][0]);
+    store.deleteSwatch(store.swatches()[0].id);
+    expect(store.projects().length).toBe(0);
+
+    expect(store.importFile(file)).toBe('Importované projekty: 1, vzorky: 1.');
+    expect(store.projects()[0][1].name).toBe('Sveter Miška');
+    expect(store.swatches().length).toBe(1);
+    expect(store.importFile(file)).toContain('Preskočené: 1');
+    expect(store.importFile('{}')).toBe('Tento súbor nie je export z tohto nástroja.');
+  });
+
+  it('builds the printed pattern', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const { button, store } = await render();
+    button('Vytlačiť').click();
+    const sheet = document.getElementById('tlac')!;
+    expect(sheet.querySelectorAll('article').length).toBe(store.result().pieces.length + 1);
+    expect(print).toHaveBeenCalled();
+    sheet.remove();
+  });
 });
