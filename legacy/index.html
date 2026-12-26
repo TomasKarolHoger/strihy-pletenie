@@ -354,7 +354,7 @@ dialog::backdrop{background:#0b1d21aa}
   <div><h2>Skôr než začnete</h2><p>Je to demoverzia. Pri prvom projekte porovnajte rozmery na nákrese so svetrom, ktorý vám sedí. Vzorku merajte až po vypraní a odležaní, v strede, nie pri okrajoch.</p></div>
 </footer>
 <dialog id="dlg" aria-labelledby="dlg-h"><div class="dl"><div class="head"><h2 id="dlg-h">Projekty</h2><button type="button" class="btn" id="d-x">Zavrieť</button></div>
-  <div class="row" style="margin-top:14px"><button type="button" class="btn pri" id="d-new">Nový projekt</button><button type="button" class="btn" id="d-copy">Uložiť ako kópiu</button></div>
+  <div class="row" style="margin-top:14px"><button type="button" class="btn pri" id="d-new">Nový projekt</button><button type="button" class="btn" id="d-copy">Uložiť ako kópiu</button><button type="button" class="btn" id="d-exp">Exportovať všetko</button></div>
   <p class="hint" id="d-h"></p><ul class="pr" id="d-list"></ul></div></dialog>
 <div id="toast" role="status" hidden></div>
 <div id="tlac"></div>
@@ -2334,6 +2334,25 @@ function list(){
   $('d-list').innerHTML=l.map(([k,d])=>`<li><div><b>${esc(d.name)}</b><small>${esc((d.st&&d.st.mach||'').toUpperCase())}${d.upd?', '+new Date(d.upd).toLocaleDateString('sk-SK'):''}${k===meta.id?', práve otvorený':''}</small></div><div class="row"><button type="button" class="btn" data-open="${esc(k)}">Otvoriť</button><button type="button" class="btn" data-del="${esc(k)}">Vymazať</button></div></li>`).join('');
 }
 
+/* ===== Export uložených projektov a vzoriek ===== */
+async function exportAll(){
+  if(mode==='wait'){$('dlg').close();toast('Uložené projekty sa ešte načítavajú, skúste to o chvíľu.');return;}
+  if(meta.dirty&&meta.id)saveNow(true);
+  const n=projects().length,m=swList().length,name='strihy-projekty-'+new Date().toISOString().slice(0,10)+'.json',
+    data=JSON.stringify({app:'strihy-pletenie',version:1,docs:[...docs]},null,1);
+  $('dlg').close();
+  if(!n&&!m){toast('Zatiaľ nie je čo exportovať.');return;}
+  const done=()=>toast('Súbor '+name+' je uložený. Obsahuje projekty: '+n+', vzorky: '+m+'.');
+  if(!window.claude||!window.claude.use){
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);done();return;
+  }
+  const d=await window.claude.use('downloads');
+  if(!d){toast('V tomto zobrazení sa súbor uložiť nedá.');return;}
+  try{await d.save({filename:name,data});done();}
+  catch(e){if(!e||e.code!=='declined')toast('Súbor sa nepodarilo uložiť.');}
+}
+
 /* ===== Tlač a kopírovanie ===== */
 function overview(){
   const g=res.g,y=st.yarn,k=kin(),m=res.main,oth=[...res.used].filter(([id])=>id!==m),P=res.parts;
@@ -2466,6 +2485,7 @@ $('d-x').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close();});
 $('d-new').addEventListener('click',()=>{if(meta.dirty&&meta.id)saveNow(true);const k=st;st=fresh();for(const q of ['mach','two155','gaUser','gaEst','ga','yarn','col','pg'])st[q]=k[q];st.opt.pat=k.opt.pat;prog={};cur.piece='';meta={id:null,name:'',upd:0,sample:false,dirty:false};hist.length=0;norm();$('dlg').close();render();say('Nový projekt so zachovaným strojom, vzorkou a priadzou');});
 $('d-copy').addEventListener('click',()=>{const n=title();if(meta.dirty&&meta.id)saveNow(true);meta={...meta,id:null,name:n+', kópia'};prog={};saveNow(true);$('dlg').close();render();toast('Kópia je uložená ako samostatný projekt.');});
+$('d-exp').addEventListener('click',exportAll);
 $('d-list').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.open){open(b.dataset.open);$('dlg').close();}
