@@ -13,7 +13,7 @@ import { rc3 } from '../pattern';
 import { pic } from '../instructions/drawing';
 import { parseNumber } from '../store/text';
 import { Workspace } from '../store/workspace';
-import type { Progress } from '../store/workspace';
+import type { Progress } from '../store/docs';
 import { advice, back, forward, hasWork, leap, position, unit } from './counter';
 import type { Leap } from './counter';
 

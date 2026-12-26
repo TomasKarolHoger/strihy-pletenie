@@ -4,7 +4,8 @@ Knitting pattern calculator for the Silver Reed SK155 and SK280 knitting machine
 Live at https://tomaskarolhoger.github.io/strihy-pletenie/
 
 - `legacy/` is the current single-file tool. It is what GitHub Pages serves for now.
-- `src/` is the Angular and Tailwind CSS app that will replace it step by step.
+- `src/` is the Angular and Tailwind CSS app that will replace it. Projects move to it with
+  "Exportovať všetko" and "Importovať" in the Projekty window.
 - `src/app/pattern/` is the calculation. A test requires the same output as `legacy/`, so a change
   in the calculation has to be made in both.
 

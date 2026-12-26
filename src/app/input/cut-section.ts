@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { HATS, TUBES } from '../pattern';
-import { effective, Workspace } from '../store/workspace';
+import { effective } from '../store/effective';
+import { Workspace } from '../store/workspace';
 import { Segment } from '../ui/segment';
 import { CUT_CONTROLS, cutContext } from './cut-controls';
 import { openOnStart } from './section-open';

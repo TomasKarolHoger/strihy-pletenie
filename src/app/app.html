@@ -1,6 +1,9 @@
 <header>
   <h1>Strihy pre pletací stroj</h1>
   <div class="acts">
+    <button type="button" class="main" (click)="store.save()">Uložiť</button>
+    <button type="button" (click)="projects.open()">Projekty</button>
+    <button type="button" (click)="print()">Vytlačiť</button>
     <button type="button" [disabled]="!store.canUndo()" (click)="store.undo()">Späť</button>
   </div>
   <div class="name">
@@ -13,11 +16,7 @@
       [appValue]="store.name()"
       (input)="store.rename(name.value)"
     />
-    <span role="status">
-      @if (store.sample()) {
-        Ukážkové hodnoty, prepíšte ich podľa svojej vzorky.
-      }
-    </span>
+    <span role="status">{{ store.status() }}</span>
   </div>
 </header>
 <nav aria-label="Zobrazenie">
@@ -36,6 +35,8 @@
 @if (view() === 'pletiem') {
   <section appKnitting id="pletiem" aria-label="Počítadlo riadkov"></section>
 }
+
+<app-projects #projects />
 
 <footer>
   <div>
@@ -78,8 +79,8 @@
     </p>
   </div>
   <div>
-    <h2>Nová verzia sa ešte stavia</h2>
-    <p>Zoznam projektov a tlač pribudnú neskôr.</p>
+    <h2>Nová verzia</h2>
+    <p>Projekty z doterajšieho nástroja prenesiete cez export a import v okne Projekty.</p>
     <p><a href="../">Otvoriť doterajší nástroj</a></p>
   </div>
 </footer>

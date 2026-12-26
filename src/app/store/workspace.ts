@@ -18,7 +18,9 @@ import {
   twoBeds,
 } from '../pattern';
 import type { Group, MachineId, Project, SwatchGauge, ZoneSetting } from '../pattern';
-import { EXAMPLE, EXAMPLE_NAME } from './example';
+import { exampleDocs, exportText, importDocs, newId, readDocs, writeDocs } from './docs';
+import type { Doc, Docs, Progress, ProjectDoc, SwatchData, SwatchDoc } from './docs';
+import { effective } from './effective';
 import { low1, round2 } from './text';
 import { GARMENTS } from './choices';
 
@@ -28,35 +30,74 @@ export const STORAGE_KEY = 'strihy-pletenie-next';
 export interface Swatch {
   id: string;
   name: string;
-  data: Pick<Project, 'mach' | 'two155' | 'ga' | 'yarn' | 'col' | 'pg'> & { pat: string };
+  data: SwatchData;
 }
 
-/** Where the knitting of one piece is: section, row counter, repeat and copy. */
-export interface Progress {
-  i?: number;
-  rc?: number;
-  op?: number;
-  kus?: number;
-  done?: boolean;
-}
-
+/** The open project, kept so that a reload continues where the user was. */
 interface Saved {
+  id: string | null;
   name: string;
   sample: boolean;
+  dirty: boolean;
   project: Project;
-  swatches: Swatch[];
-  piece?: string;
-  progress?: Record<string, Progress>;
+  piece: string;
+  progress: Record<string, Progress>;
 }
 
-function load(): Saved {
+const fromDoc = (id: string, doc: ProjectDoc): Saved => ({
+  id,
+  name: doc.own,
+  sample: false,
+  dirty: false,
+  project: fix(doc.st),
+  piece: doc.piece,
+  progress: structuredClone(doc.prog),
+});
+
+const blank = (): Saved => ({
+  id: null,
+  name: '',
+  sample: true,
+  dirty: false,
+  project: fresh(),
+  piece: '',
+  progress: {},
+});
+
+/* the newest first */
+const projectsOf = (docs: Docs) =>
+  docs
+    .filter((d): d is [string, ProjectDoc] => d[1].t === 'projekt')
+    .sort((a, b) => b[1].upd - a[1].upd);
+
+/* the first preview kept swatches together with the open project */
+function earlierSwatches(): Docs {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as {
+      swatches?: Swatch[];
+    } | null;
+    return (saved?.swatches ?? []).map((w) => [w.id, { t: 'vzorka', name: w.name, st: w.data }]);
+  } catch {
+    return [];
+  }
+}
+
+function load(): { state: Saved; docs: Docs } {
+  let docs = readDocs();
+  if (!docs) {
+    docs = [...exampleDocs(), ...earlierSwatches()];
+    writeDocs(docs);
+  }
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Saved | null;
-    if (saved) return { ...saved, project: fix(saved.project) };
+    if (saved?.project) {
+      return { state: { ...blank(), ...saved, project: fix(saved.project) }, docs };
+    }
   } catch {
-    /* unreadable or blocked storage: start with the example */
+    /* unreadable or blocked storage: open a saved project */
   }
-  return { name: EXAMPLE_NAME, sample: true, project: fix(EXAMPLE), swatches: [] };
+  const latest = projectsOf(docs)[0];
+  return { state: latest ? fromDoc(...latest) : blank(), docs };
 }
 
 const kindOf = (st: Project) => KIND[st.g];
@@ -86,14 +127,6 @@ function normalize(st: Project) {
     : (DEFSIZE as Record<string, Partial<Record<Group, string>>>)[k][st.grp]!;
 }
 
-/** What the calculation gets: impossible options replaced and own measurements merged in. */
-export function effective(st: Project): Project {
-  const opt = { ...st.opt };
-  if (st.g === 'kardigan' && opt.neck === 't') opt.neck = 'r';
-  if (st.g !== 'saty' && opt.con === 'none') opt.con = 'set';
-  return { ...st, opt, over: { ...st.over, ...(st.grp === 'v' ? st.own[st.vb] : {}) } };
-}
-
 function setSwatchGauge(st: Project, s: number, r: number) {
   Object.assign(st.ga, {
     s10: round2(s * 10),
@@ -115,22 +148,29 @@ export class Workspace {
   private lastTag = '';
   private lastTime = 0;
 
-  readonly project = signal<Project>(this.normalized(this.initial.project));
-  readonly name = signal(this.initial.name);
+  readonly project = signal<Project>(this.normalized(this.initial.state.project));
+  /** Id of the saved project, null until it is saved for the first time. */
+  readonly id = signal(this.initial.state.id);
+  readonly name = signal(this.initial.state.name);
   /** True while the example is shown untouched. */
-  readonly sample = signal(this.initial.sample);
-  readonly swatches = signal<Swatch[]>(this.initial.swatches);
+  readonly sample = signal(this.initial.state.sample);
+  private readonly docs = signal<Docs>(this.initial.docs);
+  private dirty = this.initial.state.dirty;
+  private asked = false;
+  private saveTimer?: ReturnType<typeof setTimeout>;
+  private readonly failed = signal(false);
+  readonly projects = computed(() => projectsOf(this.docs()));
+  readonly swatches = computed<Swatch[]>(() =>
+    this.docs()
+      .filter((d): d is [string, SwatchDoc] => d[1].t === 'vzorka')
+      .map(([id, doc]) => ({ id, name: doc.name, data: doc.st }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'sk')),
+  );
   readonly toast = signal('');
-  private readonly chosenPiece = signal(this.initial.piece ?? '');
+  private readonly chosenPiece = signal(this.initial.state.piece);
   readonly result = computed(() => compute(effective(this.project())));
-  /* kept per garment: pieces of different garments share their ids */
-  private readonly saved = signal<Record<string, Progress>>(this.initial.progress ?? {});
-  /** Knitting progress of the pieces of the chosen garment. */
-  readonly progress = computed(() => {
-    const prefix = this.project().g + ':';
-    const own = Object.entries(this.saved()).filter(([key]) => key.startsWith(prefix));
-    return Object.fromEntries(own.map(([key, value]) => [key.slice(prefix.length), value]));
-  });
+  /** Knitting progress of the pieces of the open project. */
+  readonly progress = signal<Record<string, Progress>>(this.initial.state.progress);
   /** The piece whose instructions are shown. */
   readonly piece = computed(() => {
     const pieces = this.result().pieces;
@@ -148,22 +188,32 @@ export class Workspace {
   });
   private toastTimer?: ReturnType<typeof setTimeout>;
 
+  readonly title = computed(() => this.name().trim() || this.autoName());
+  /** One line about whether the project is saved. */
+  readonly status = computed(() => {
+    if (this.failed()) return 'Tento prehliadač neumožňuje ukladanie';
+    if (this.id()) return 'Uložené v tomto prehliadači';
+    if (this.sample()) return 'Ukážkové hodnoty, prepíšte ich podľa svojej vzorky.';
+    return 'Neuložené zmeny';
+  });
+
   constructor() {
     effect(() => {
-      const saved: Saved = {
+      const saved = {
+        id: this.id(),
         name: this.name(),
         sample: this.sample(),
         project: this.project(),
-        swatches: this.swatches(),
         piece: this.chosenPiece(),
-        progress: this.saved(),
+        progress: this.progress(),
       };
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, dirty: this.dirty }));
       } catch {
         /* storage is full or blocked, the project stays open */
       }
     });
+    if (this.dirty) this.saveSoon();
   }
 
   private normalized(st: Project) {
@@ -176,8 +226,140 @@ export class Workspace {
   }
 
   setProgress(piece: string, progress: Progress) {
-    const key = this.project().g + ':' + piece;
-    this.saved.update((all) => ({ ...all, [key]: progress }));
+    this.progress.update((all) => ({ ...all, [piece]: progress }));
+    /* the first counted row saves the project, so the place in it is not lost */
+    if (!this.id() && !this.asked) {
+      this.asked = true;
+      this.save(true);
+    } else this.saveSoon(1500);
+  }
+
+  /* reads the storage again first, so another open tab does not lose its projects */
+  private updateDocs(change: (docs: Map<string, Doc>) => void) {
+    const docs = new Map(readDocs() ?? this.docs());
+    change(docs);
+    const next: Docs = [...docs];
+    this.failed.set(!writeDocs(next));
+    this.docs.set(next);
+  }
+
+  /** Saves the project; further changes are then saved by themselves. */
+  save(quiet = false) {
+    clearTimeout(this.saveTimer);
+    const id = this.id() ?? newId('p');
+    const doc: ProjectDoc = {
+      t: 'projekt',
+      name: this.title(),
+      own: this.name().trim(),
+      st: structuredClone(this.project()),
+      prog: structuredClone(this.progress()),
+      piece: this.chosenPiece(),
+      upd: Date.now(),
+    };
+    this.updateDocs((docs) => docs.set(id, doc));
+    this.id.set(id);
+    this.dirty = false;
+    this.sample.set(false);
+    if (!quiet) this.notify(`Projekt „${doc.name}“ je uložený. Ďalšie zmeny sa ukladajú samy.`);
+  }
+
+  private saveSoon(ms = 1200) {
+    this.dirty = true;
+    if (!this.id()) return;
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.save(true), ms);
+  }
+
+  /** Writes pending changes now, for example before the page is closed. */
+  flush() {
+    if (this.id() && this.dirty) this.save(true);
+  }
+
+  private show(state: Saved) {
+    clearTimeout(this.saveTimer);
+    this.history.set([]);
+    this.lastTag = '';
+    this.dirty = false;
+    this.asked = false;
+    this.id.set(state.id);
+    this.name.set(state.name);
+    this.sample.set(state.sample);
+    this.chosenPiece.set(state.piece);
+    this.progress.set(state.progress);
+    this.project.set(this.normalized(state.project));
+  }
+
+  open(id: string) {
+    const found = this.projects().find((d) => d[0] === id);
+    if (!found) return;
+    this.flush();
+    this.show(fromDoc(...found));
+  }
+
+  /** A new project with the same machine, gauge and yarn. */
+  newProject() {
+    this.flush();
+    const old = this.project();
+    const next = fresh();
+    const { mach, two155, gaUser, gaEst, ga, yarn, col, pg } = structuredClone(old);
+    Object.assign(next, { mach, two155, gaUser, gaEst, ga, yarn, col, pg });
+    next.opt.pat = old.opt.pat;
+    this.show({ ...blank(), sample: false, project: next });
+    this.notify('Nový projekt so zachovaným strojom, vzorkou a priadzou.');
+  }
+
+  saveCopy() {
+    const name = this.title() + ', kópia';
+    this.flush();
+    this.id.set(null);
+    this.name.set(name);
+    this.progress.set({});
+    this.save(true);
+    this.notify('Kópia je uložená ako samostatný projekt.');
+  }
+
+  remove(id: string) {
+    if (id === this.id()) {
+      clearTimeout(this.saveTimer);
+      this.id.set(null);
+      this.dirty = false;
+    }
+    this.updateDocs((docs) => docs.delete(id));
+  }
+
+  /** The export file with every saved project and swatch. */
+  exportAll() {
+    this.flush();
+    return exportText(this.docs());
+  }
+
+  importFile(text: string) {
+    this.flush();
+    try {
+      const found = importDocs(readDocs() ?? this.docs(), text);
+      this.failed.set(!writeDocs(found.docs));
+      this.docs.set(found.docs);
+      /* the open project may have got a newer version */
+      const open = this.projects().find((d) => d[0] === this.id());
+      if (open) this.show(fromDoc(...open));
+      const skipped = found.skipped ? ` Preskočené: ${found.skipped}.` : '';
+      return `Importované projekty: ${found.projects}, vzorky: ${found.swatches}.${skipped}`;
+    } catch {
+      return 'Tento súbor nie je export z tohto nástroja.';
+    }
+  }
+
+  /* another garment is always a new project, the saved one stays as it was */
+  private split() {
+    const old = this.title();
+    this.flush();
+    clearTimeout(this.saveTimer);
+    this.history.set([]);
+    this.id.set(null);
+    this.name.set('');
+    this.progress.set({});
+    this.asked = false;
+    this.notify(`Začali ste nový projekt. Ten predošlý („${old}“) nájdete v Projektoch.`);
   }
 
   notify(message: string) {
@@ -198,6 +380,7 @@ export class Workspace {
     mutate(next);
     this.project.set(this.normalized(next));
     this.sample.set(false);
+    this.saveSoon();
   }
 
   undo() {
@@ -205,12 +388,16 @@ export class Workspace {
     if (!last) return;
     this.history.update((h) => h.slice(0, -1));
     this.lastTag = '';
-    this.project.set(this.normalized(fix(JSON.parse(last) as Project)));
+    const project = this.normalized(fix(JSON.parse(last) as Project));
+    if (this.id() && project.g !== this.project().g) this.split();
+    this.project.set(project);
+    this.saveSoon();
   }
 
   rename(name: string) {
     this.name.set(name);
     this.sample.set(false);
+    this.saveSoon();
   }
 
   /* measurements typed by the user are dropped when an option makes them meaningless */
@@ -220,6 +407,7 @@ export class Workspace {
 
   setGarment(id: string) {
     if (id === this.project().g) return;
+    if (this.id()) this.split();
     /* another garment starts with its first piece */
     this.chosenPiece.set('');
     this.change((st) => {
@@ -394,12 +582,13 @@ export class Workspace {
     const st = this.project();
     const res = this.result();
     const main = res.main === 'st' ? '' : pat(res.main).n + ', ';
-    const swatch: Swatch = {
-      id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    const id = newId('v');
+    const swatch: SwatchDoc = {
+      t: 'vzorka',
       name:
         (st.yarn.name.trim() || 'Vzorka') +
         `, ${format(res.g.s * 10)} × ${format(res.g.r * 10)}, ${main}${st.mach.toUpperCase()}`,
-      data: structuredClone({
+      st: structuredClone({
         mach: st.mach,
         two155: st.two155,
         ga: st.ga,
@@ -409,11 +598,9 @@ export class Workspace {
         pg: st.pg,
       }),
     };
-    this.swatches.update((all) =>
-      [...all, swatch].sort((a, b) => a.name.localeCompare(b.name, 'sk')),
-    );
+    this.updateDocs((docs) => docs.set(id, swatch));
     this.notify('Vzorka je uložená.');
-    return swatch.id;
+    return id;
   }
 
   useSwatch(id: string) {
@@ -451,13 +638,8 @@ export class Workspace {
   }
 
   deleteSwatch(id: string) {
-    this.swatches.update((all) => all.filter((s) => s.id !== id));
+    this.updateDocs((docs) => docs.delete(id));
     this.notify('Vzorka je vymazaná.');
-  }
-
-  /** Starts over with the default project. */
-  reset() {
-    this.change((st) => Object.assign(st, fresh()));
   }
 }
 
