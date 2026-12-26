@@ -1,0 +1,82 @@
+@let v = view();
+<summary>
+  Stroj a vzorka
+  <small>{{ v.machine }}, {{ fmt(v.res.g.s * 10) }} × {{ fmt(v.res.g.r * 10) }}</small>
+</summary>
+<div
+  appSegment
+  aria-label="Pletací stroj"
+  [items]="machines"
+  [value]="v.st.mach"
+  (pick)="setMachine($event)"
+></div>
+@if (v.st.mach === 'sk155') {
+  <label class="chk">
+    <input #two type="checkbox" [checked]="v.st.two155" (change)="setTwoBeds(two.checked)" />
+    Mám k nemu druhé lôžko SR155
+  </label>
+}
+<p class="hint">
+  {{ v.res.M.needles }} ihiel, rozostup {{ fmt(v.res.M.pitch) }} mm,
+  {{
+    v.res.two
+      ? 'dve lôžka: patent aj pletenie do kruhu.'
+      : 'jedno lôžko: patent falošný alebo ručne prehodený.'
+  }}
+</p>
+<span class="lab">Hustota mojej vzorky, {{ v.pattern.n }}</span>
+<div
+  appSegment
+  aria-label="Ako zadám hustotu"
+  [items]="modes"
+  [value]="v.st.ga.mode"
+  (pick)="store.setGaugeMode($event)"
+></div>
+<div class="two">
+  @for (f of v.fields; track f[0]) {
+    <div class="f">
+      <label [for]="'ga-' + f[0]">{{ f[1] }}</label>
+      <span class="inp">
+        <input
+          #el
+          [id]="'ga-' + f[0]"
+          inputmode="decimal"
+          autocomplete="off"
+          [appValue]="value(v.st.ga[f[0]])"
+          (input)="setValue(f[0], el.value)"
+        />
+        @if (f[2]) {
+          <i>{{ f[2] }}</i>
+        }
+      </span>
+    </div>
+  }
+</div>
+<p class="hint">
+  @if (v.res.g.ok) {
+    Na 10 cm: <b>{{ fmt(v.res.g.s * 10) }} očiek × {{ fmt(v.res.g.r * 10) }} riadkov</b>. Jedno očko
+    meria {{ fmt(10 / v.res.g.s, 2) }} × {{ fmt(10 / v.res.g.r, 2) }} mm. {{ v.count }}
+    @if (v.st.gaEst) {
+      <b>Zatiaľ je to odhad, prepíšte ho podľa vzorky.</b>
+    }
+  } @else {
+    Zadajte počet očiek aj riadkov.
+  }
+</p>
+@if (store.swatches().length) {
+  <div class="f">
+    <label for="sw">Uložené vzorky</label>
+    <select #sw id="sw" [appValue]="swatch()" (change)="useSwatch(sw.value)">
+      <option value="">Vyberte vzorku</option>
+      @for (s of store.swatches(); track s.id) {
+        <option [value]="s.id">{{ s.name }}</option>
+      }
+    </select>
+  </div>
+}
+<div class="row" style="margin-top: 14px">
+  <button type="button" class="btn" (click)="save()">Uložiť túto vzorku</button>
+  @if (swatch()) {
+    <button type="button" class="btn" (click)="remove()">Vymazať vybranú</button>
+  }
+</div>

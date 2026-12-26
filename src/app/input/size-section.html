@@ -1,0 +1,40 @@
+@let v = view();
+<summary>
+  Veľkosť <small>{{ v.mine ? 'vlastné miery' : v.st.size }}</small>
+</summary>
+@if (v.showGroups) {
+  <div
+    appSegment
+    aria-label="Pre koho"
+    [items]="v.groups"
+    [value]="v.st.grp"
+    (pick)="setGroup($event)"
+  ></div>
+}
+@if (v.mine) {
+  <div>
+    <span class="lab">Pre koho</span>
+    <div
+      appSegment
+      aria-label="Pre koho sú vlastné miery"
+      [items]="v.bodies"
+      [value]="v.st.vb"
+      (pick)="setOwnBody($event)"
+    ></div>
+  </div>
+} @else {
+  <div class="f">
+    <label for="size">{{ v.label }}</label>
+    <select #size id="size" [appValue]="v.st.size" (change)="store.setSize(size.value)">
+      @for (s of v.sizes; track s.v) {
+        <option [value]="s.v">{{ s.l }}</option>
+      }
+    </select>
+  </div>
+}
+@if (v.hint) {
+  <p class="hint">{{ v.hint }}</p>
+}
+@if (v.mine) {
+  <div appMeasureList id="m-body" target="own" [fields]="v.body"></div>
+}
