@@ -1368,9 +1368,6 @@ dialog::backdrop {
 nav a {
   cursor: pointer;
 }
-#navod .soon {
-  padding: 25.5px 27.5px;
-}
 
 /* a wide screen always shows the instructions next to the input */
 @media (min-width: 781px) {

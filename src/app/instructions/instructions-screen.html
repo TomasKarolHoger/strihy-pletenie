@@ -1,0 +1,155 @@
+@let v = view();
+<div class="pt" role="tablist" aria-label="Diely" (keydown)="moveTab($event)">
+  @for (p of v.pieces; track p.id) {
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="p.id === v.piece.id"
+      [tabindex]="p.id === v.piece.id ? 0 : -1"
+      (click)="show(p.id)"
+    >
+      {{ p.name }}
+      @if (p.qty > 1) {
+        <small>{{ p.qty }}×</small>
+      }
+    </button>
+  }
+</div>
+<div class="res">
+  <div class="stc">
+    <div class="stk">
+      <div id="pic" #picture [innerHTML]="svg()"></div>
+      <dl class="nums">
+        @for (f of v.facts; track f[1]) {
+          <div [class.hot]="f[2]">
+            <dt>{{ f[1] }}</dt>
+            <dd>{{ f[0] }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+  </div>
+  <div>
+    @if (v.warnings.length) {
+      <ul class="warn">
+        @for (w of v.warnings; track $index) {
+          <li [class]="w.t">{{ w.m }}</li>
+        }
+      </ul>
+    }
+    <div id="steps" (pointerover)="point($event)" (pointerleave)="leave($event)">
+      <div class="head">
+        <h2>
+          {{ v.piece.name }}
+          @if (v.piece.qty > 1) {
+            <small>{{ v.piece.qty }}×</small>
+          }
+        </h2>
+        <button type="button" class="btn" (click)="copy()">Kopírovať návod</button>
+      </div>
+      <p class="key">
+        Číslo <span class="rc">128</span> je stav počítadla. Keď ho počítadlo ukáže, urobte úpravu a
+        pleťte ďalej.
+      </p>
+      @if (v.piece.pair) {
+        <p>
+          <b>{{ v.twin }}</b>
+        </p>
+      }
+      @if (v.piece.note && !v.piece.secs[0].pick) {
+        <p>{{ v.piece.note }}</p>
+      }
+      @for (sec of v.sections; track $index; let i = $index) {
+        <section class="sec" [attr.data-i]="i">
+          @if (!sec.solo) {
+            <h3>
+              {{ sec.s.title }}
+              @if (sec.s.kind === 'hem') {
+                <small>{{ ria(sec.s.rc1) }}</small>
+              } @else if (sec.s.rep) {
+                <small>{{ sec.s.rep }}×</small>
+              }
+            </h3>
+          }
+          @for (t of sec.intro; track $index) {
+            <p>{{ t }}</p>
+          }
+          @if (sec.steps.length) {
+            <ol class="st">
+              @for (e of sec.steps; track $index; let k = $index) {
+                <li
+                  [class]="e.plain ? 'plain' : e.end ? 'end' : e.swap ? 'swap' : ''"
+                  [attr.data-k]="k"
+                >
+                  <span class="rng">
+                    <span class="rc" [class.lt]="e.plain">{{ rc3(e.a) }}</span>
+                    @if (e.b !== e.a) {
+                      –<span class="rc" [class.lt]="e.plain">{{ rc3(e.b) }}</span>
+                    }
+                  </span>
+                  <div>
+                    {{ e.t }}
+                    @if (e.at && e.at.length > 1) {
+                      <span class="at">pri stave {{ states(e.at) }}</span>
+                    }
+                  </div>
+                  @if (e.left !== null && e.left !== undefined) {
+                    <span class="lft">
+                      <small>{{ e.work ? 'v práci' : 'na stroji' }}</small> {{ e.left }}
+                    </span>
+                  }
+                </li>
+              }
+            </ol>
+          }
+          @if (sec.rows.length > 1) {
+            <details class="in">
+              <summary>Tabuľka po riadkoch ({{ sec.rows.length }})</summary>
+              <div class="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Stav</th>
+                      <th>Čo urobiť</th>
+                      <th>Očiek potom</th>
+                      <th>Krajné ihly</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (r of sec.rows; track $index) {
+                      <tr [attr.data-r]="r.rc">
+                        <td>
+                          <span class="rc">{{ rc3(r.rc) }}</span>
+                        </td>
+                        <td>{{ cap1(r.t) }}</td>
+                        <td>{{ r.n }}</td>
+                        <td class="nw">{{ r.edges }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          }
+        </section>
+      }
+      @if (v.how.length) {
+        <section class="sec">
+          <h3>Ako na to</h3>
+          @for (t of v.how; track $index) {
+            <p>{{ t }}</p>
+          }
+        </section>
+      }
+      <section class="sec">
+        <h3>Dokončenie celého výrobku</h3>
+        <ol class="fin">
+          @for (t of v.finishing; track $index) {
+            <li>{{ t }}</li>
+          }
+        </ol>
+        <p>{{ v.usage }}</p>
+      </section>
+    </div>
+  </div>
+</div>
