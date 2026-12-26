@@ -86,4 +86,25 @@ describe('input screen', () => {
     expect(page.querySelector('#steps h2')?.textContent).toContain(store.result().pieces[1].name);
     expect(page.querySelectorAll('#steps .st li').length).toBeGreaterThan(0);
   });
+
+  it('counts rows at the machine and remembers them', async () => {
+    const { page, button, settle, store } = await render();
+    [...page.querySelectorAll('nav a')]
+      .find((a) => a.textContent === 'Pletiem')!
+      .dispatchEvent(new Event('click'));
+    await settle();
+    const counter = () => page.querySelector('#pletiem .dg')!.textContent!.replace(/\s/g, '');
+    const start = counter();
+    page.querySelector<HTMLButtonElement>('#pletiem .up')!.click();
+    await settle();
+    expect(counter()).not.toBe(start);
+    expect(localStorage.getItem(STORAGE_KEY)).toContain('"rc":1');
+    button('−1').click();
+    await settle();
+    expect(counter()).toBe(start);
+    button('+10').click();
+    await settle();
+    expect(page.textContent).toContain('Posunuté z');
+    expect(store.progress()[store.piece().id].rc).toBe(10);
+  });
 });

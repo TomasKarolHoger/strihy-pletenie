@@ -45,7 +45,7 @@ const DEC: Record<string, { dec: string; inc: string }> = {
     inc: 'V patente pridávajte na samom kraji: vysuňte do práce ďalšiu ihlu na tom lôžku, kde podľa striedania patrí.',
   },
 };
-const decFor = (st: Project, s: Section, rc: number) =>
+export const decFor = (st: Project, s: Section, rc: number) =>
   DEC[
     pat(patAt(s, rc - 0.5)).beds === 2
       ? 'rib'

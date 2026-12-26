@@ -25,12 +25,17 @@
     >Zadanie</a
   >
   <a [attr.aria-current]="view() === 'navod'" (click)="view.set('navod')">Návod</a>
+  <a [attr.aria-current]="view() === 'pletiem'" (click)="view.set('pletiem')">Pletiem</a>
 </nav>
 
-<div class="cols">
+<div class="cols" [hidden]="view() === 'pletiem'">
   <section appInputScreen id="zadanie" aria-label="Zadanie"></section>
   <section appInstructions id="navod" aria-label="Návod"></section>
 </div>
+
+@if (view() === 'pletiem') {
+  <section appKnitting id="pletiem" aria-label="Počítadlo riadkov"></section>
+}
 
 <footer>
   <div>
@@ -74,7 +79,7 @@
   </div>
   <div>
     <h2>Nová verzia sa ešte stavia</h2>
-    <p>Počítadlo riadkov, zoznam projektov a tlač pribudnú neskôr.</p>
+    <p>Zoznam projektov a tlač pribudnú neskôr.</p>
     <p><a href="../">Otvoriť doterajší nástroj</a></p>
   </div>
 </footer>

@@ -2,14 +2,15 @@ import { DOCUMENT } from '@angular/common';
 import { Component, effect, inject, signal } from '@angular/core';
 import { InputScreen } from './input/input-screen';
 import { InstructionsScreen } from './instructions/instructions-screen';
+import { KnittingScreen } from './knitting/knitting-screen';
 import { Workspace } from './store/workspace';
 import { AppValue } from './ui/app-value';
 
-/* on a phone only one of the two columns is shown */
-type View = 'zadanie' | 'navod';
+/* on a phone the input and the instructions are separate views */
+type View = 'zadanie' | 'navod' | 'pletiem';
 
 @Component({
-  imports: [AppValue, InputScreen, InstructionsScreen],
+  imports: [AppValue, InputScreen, InstructionsScreen, KnittingScreen],
   selector: 'app-root',
   templateUrl: './app.html',
 })
