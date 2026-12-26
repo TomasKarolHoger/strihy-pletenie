@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, effect, inject, signal } from '@angular/core';
 import { InputScreen } from './input/input-screen';
+import { InstructionsScreen } from './instructions/instructions-screen';
 import { Workspace } from './store/workspace';
 import { AppValue } from './ui/app-value';
 
@@ -8,7 +9,7 @@ import { AppValue } from './ui/app-value';
 type View = 'zadanie' | 'navod';
 
 @Component({
-  imports: [AppValue, InputScreen],
+  imports: [AppValue, InputScreen, InstructionsScreen],
   selector: 'app-root',
   templateUrl: './app.html',
 })

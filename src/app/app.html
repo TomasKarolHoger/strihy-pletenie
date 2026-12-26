@@ -29,12 +29,7 @@
 
 <div class="cols">
   <section appInputScreen id="zadanie" aria-label="Zadanie"></section>
-  <section id="navod" aria-label="Návod">
-    <div class="soon">
-      <p>Nová verzia sa ešte stavia. Návod s nákresom a počítadlo riadkov pribudnú neskôr.</p>
-      <p><a href="../">Otvoriť doterajší nástroj</a></p>
-    </div>
-  </section>
+  <section appInstructions id="navod" aria-label="Návod"></section>
 </div>
 
 <footer>
@@ -76,6 +71,11 @@
       Je to demoverzia. Pri prvom projekte porovnajte rozmery na nákrese so svetrom, ktorý vám sedí.
       Vzorku merajte až po vypraní a odležaní, v strede, nie pri okrajoch.
     </p>
+  </div>
+  <div>
+    <h2>Nová verzia sa ešte stavia</h2>
+    <p>Počítadlo riadkov, zoznam projektov a tlač pribudnú neskôr.</p>
+    <p><a href="../">Otvoriť doterajší nástroj</a></p>
   </div>
 </footer>
 @if (store.toast()) {

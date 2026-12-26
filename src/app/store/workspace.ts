@@ -36,6 +36,7 @@ interface Saved {
   sample: boolean;
   project: Project;
   swatches: Swatch[];
+  piece?: string;
 }
 
 function load(): Saved {
@@ -110,7 +111,13 @@ export class Workspace {
   readonly sample = signal(this.initial.sample);
   readonly swatches = signal<Swatch[]>(this.initial.swatches);
   readonly toast = signal('');
+  private readonly chosenPiece = signal(this.initial.piece ?? '');
   readonly result = computed(() => compute(effective(this.project())));
+  /** The piece whose instructions are shown. */
+  readonly piece = computed(() => {
+    const pieces = this.result().pieces;
+    return pieces.find((p) => p.id === this.chosenPiece()) ?? pieces[0];
+  });
   readonly canUndo = computed(() => this.history().length > 0);
   readonly autoName = computed(() => {
     const st = this.project();
@@ -130,6 +137,7 @@ export class Workspace {
         sample: this.sample(),
         project: this.project(),
         swatches: this.swatches(),
+        piece: this.chosenPiece(),
       };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
@@ -142,6 +150,10 @@ export class Workspace {
   private normalized(st: Project) {
     normalize(st);
     return st;
+  }
+
+  showPiece(id: string) {
+    this.chosenPiece.set(id);
   }
 
   notify(message: string) {

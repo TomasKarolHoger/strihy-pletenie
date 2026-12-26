@@ -76,4 +76,14 @@ describe('input screen', () => {
     await settle();
     expect(Object.values(store.project().zo)[0].length).toBe(2);
   });
+
+  it('shows the instructions of every piece', async () => {
+    const { page, settle, store } = await render();
+    const tabs = () => [...page.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    expect(tabs().length).toBe(store.result().pieces.length);
+    tabs()[1].click();
+    await settle();
+    expect(page.querySelector('#steps h2')?.textContent).toContain(store.result().pieces[1].name);
+    expect(page.querySelectorAll('#steps .st li').length).toBeGreaterThan(0);
+  });
 });
