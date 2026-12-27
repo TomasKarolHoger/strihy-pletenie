@@ -41,14 +41,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # The current tool stays live until the Angular app replaces it.
-      # The app under construction is published next to it, in next/.
+      # next/ is where the app was published while it was being built; it now leads to the root.
       - name: Assemble the site
         run: |
-          npm run build -- --base-href "/${GITHUB_REPOSITORY#*/}/next/"
-          mkdir site
-          cp -r legacy/. site/
-          cp -r dist/strihy-pletenie/browser site/next
+          npm run build -- --base-href "/${GITHUB_REPOSITORY#*/}/"
+          mkdir -p site/next
+          cp -r dist/strihy-pletenie/browser/. site/
+          cp .github/pages/next.html site/next/index.html
           touch site/.nojekyll
       - uses: JamesIves/github-pages-deploy-action@v4
         with:
