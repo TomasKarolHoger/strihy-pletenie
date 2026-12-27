@@ -184,6 +184,8 @@ export class Workspace {
       .sort((a, b) => a.name.localeCompare(b.name, 'sk')),
   );
   readonly toast = signal('');
+  /** Takes back what the toast tells about, when that is possible. */
+  readonly toastUndo = signal<(() => void) | null>(null);
   private readonly chosenPiece = signal(this.initial.state.piece);
   readonly result = computed(() => compute(effective(this.project())));
   /** Knitting progress of the pieces of the open project. */
@@ -321,6 +323,8 @@ export class Workspace {
 
   private show(state: Saved) {
     clearTimeout(this.saveTimer);
+    /* what could be taken back belonged to the project shown before */
+    if (this.toastUndo()) this.dismiss();
     this.history.set([]);
     this.lastTag = '';
     this.dirty.set(false);
@@ -363,7 +367,9 @@ export class Workspace {
     this.notify('Kópia je uložená ako samostatný projekt.');
   }
 
+  /** Deletes a project and returns what brings it back. */
   remove(id: string) {
+    const found = this.docs().find((d) => d[0] === id);
     const current = id === this.id();
     if (current) clearTimeout(this.saveTimer);
     this.updateDocs((docs) => docs.delete(id));
@@ -371,6 +377,11 @@ export class Workspace {
       const latest = this.projects()[0];
       this.show(latest ? fromDoc(...latest) : blank());
     }
+    return () => this.putBack(found);
+  }
+
+  private putBack(found?: readonly [string, Doc]) {
+    if (found) this.updateDocs((docs) => docs.set(...found));
   }
 
   /** The export file with every saved project and swatch. */
@@ -409,10 +420,24 @@ export class Workspace {
     this.notify(`Začali ste nový projekt. Ten predošlý („${old}“) nájdete v Projektoch.`);
   }
 
-  notify(message: string) {
+  notify(message: string, undo?: () => void) {
     this.toast.set(message);
+    this.toastUndo.set(undo ?? null);
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => this.toast.set(''), 4200);
+    /* time enough to notice a mistake and reach the button */
+    this.toastTimer = setTimeout(() => this.dismiss(), undo ? 8000 : 4200);
+  }
+
+  dismiss() {
+    clearTimeout(this.toastTimer);
+    this.toast.set('');
+    this.toastUndo.set(null);
+  }
+
+  undoToast() {
+    const undo = this.toastUndo();
+    this.dismiss();
+    undo?.();
   }
 
   /** Changes a copy of the project. Quick changes with the same tag are one undo step. */
@@ -688,8 +713,9 @@ export class Workspace {
   }
 
   deleteSwatch(id: string) {
+    const found = this.docs().find((d) => d[0] === id);
     this.updateDocs((docs) => docs.delete(id));
-    this.notify('Vzorka je vymazaná.');
+    this.notify('Vzorka je vymazaná.', () => this.putBack(found));
   }
 }
 

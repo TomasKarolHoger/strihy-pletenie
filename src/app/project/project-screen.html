@@ -26,14 +26,7 @@
       <button type="button" (click)="rename()">Premenovať</button>
       <button type="button" (click)="copy()">Uložiť ako kópiu</button>
       <button type="button" class="narrow-only" (click)="print()">Vytlačiť</button>
-      <button
-        type="button"
-        class="danger"
-        [attr.data-keep]="doomed() ? null : ''"
-        (click)="remove()"
-      >
-        {{ doomed() ? 'Naozaj vymazať?' : 'Vymazať projekt' }}
-      </button>
+      <button type="button" class="danger" (click)="remove()">Vymazať projekt</button>
     </app-menu>
     <a class="btn pri wide-only" routerLink="/projekt/pletiem">Začať pliesť</a>
   </header>

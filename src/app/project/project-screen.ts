@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { InputScreen, PARTS } from '../input/input-screen';
 import { InstructionsScreen } from '../instructions/instructions-screen';
@@ -30,9 +30,6 @@ export class ProjectScreen {
     return part && PARTS[part] && isPhone() ? [part] : null;
   });
   readonly partName = computed(() => (this.only() ? PARTS[this.part()!] : ''));
-  /** The delete button was pressed once. */
-  readonly doomed = signal(false);
-
   back() {
     return this.only() ? ['/projekt/zadanie'] : ['/'];
   }
@@ -52,15 +49,11 @@ export class ProjectScreen {
   }
 
   remove() {
-    if (!this.doomed()) {
-      this.doomed.set(true);
-      return;
-    }
     const name = this.store.title();
     const id = this.store.id();
     void this.router.navigate(['/']).then(() => {
-      if (id) this.store.remove(id);
-      this.store.notify(`Projekt „${name}“ je vymazaný.`);
+      const undo = id ? this.store.remove(id) : undefined;
+      this.store.notify(`Projekt „${name}“ je vymazaný.`, undo);
     });
   }
 }

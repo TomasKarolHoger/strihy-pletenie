@@ -27,5 +27,10 @@
   </main>
 </div>
 @if (store.toast()) {
-  <div id="toast" role="status">{{ store.toast() }}</div>
+  <div id="toast" role="status">
+    {{ store.toast() }}
+    @if (store.toastUndo()) {
+      <button type="button" (click)="store.undoToast()">Vrátiť späť</button>
+    }
+  </div>
 }

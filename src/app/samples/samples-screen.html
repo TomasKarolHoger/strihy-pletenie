@@ -15,9 +15,7 @@
           <b>{{ s.name }}</b>
           <small>{{ s.facts }}</small>
         </div>
-        <button type="button" class="btn" [class.pri]="doomed() === s.id" (click)="remove(s.id)">
-          {{ doomed() === s.id ? 'Naozaj vymazať?' : 'Vymazať' }}
-        </button>
+        <button type="button" class="btn" (click)="store.deleteSwatch(s.id)">Vymazať</button>
       </li>
     }
   </ul>

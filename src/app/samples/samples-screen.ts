@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { fmt, gauge } from '../pattern';
 import type { Project } from '../pattern';
 import { Workspace } from '../store/workspace';
@@ -12,8 +12,6 @@ import { PageBar } from '../ui/page-bar';
 })
 export class SamplesScreen {
   readonly store = inject(Workspace);
-  /** The swatch whose delete button was pressed once. */
-  readonly doomed = signal('');
 
   readonly items = computed(() =>
     this.store.swatches().map((s) => {
@@ -27,12 +25,4 @@ export class SamplesScreen {
       };
     }),
   );
-
-  remove(id: string) {
-    if (this.doomed() !== id) {
-      this.doomed.set(id);
-      return;
-    }
-    this.store.deleteSwatch(id);
-  }
 }

@@ -170,13 +170,28 @@ describe('input screen', () => {
     expect(store.progress()[store.piece().id].tick?.length).toBe(1);
   });
 
-  it('deletes a project after a second press', async () => {
+  it('deletes a project and can bring it back', async () => {
     const { button, click, router, store } = await render('/projekt/navod');
     await click(button('Vymazať projekt'));
-    expect(store.projects().length).toBe(1);
-    await click(button('Naozaj vymazať?'));
     expect(router.url).toBe('/');
     expect(store.projects().length).toBe(0);
+    await click(button('Vrátiť späť'));
+    expect(store.projects().length).toBe(1);
+    expect(store.toast()).toBe('');
+  });
+
+  it('takes back a jump to another part while knitting', async () => {
+    const { page, button, click, store } = await render('/projekt/pletiem');
+    await click(button('+10'));
+    const place = () => {
+      const { i, rc } = store.progress()[store.piece().id];
+      return [i, rc];
+    };
+    const before = place();
+    await click(page.querySelectorAll('.sx button')[1]);
+    expect(place()).not.toEqual(before);
+    await click(button('Vrátiť späť'));
+    expect(place()).toEqual(before);
   });
 
   it('switches the look and remembers it', async () => {

@@ -3,6 +3,7 @@ import { Injectable, effect, inject, signal } from '@angular/core';
 import { STORAGE_KEY } from './storage-keys';
 
 export type Theme = 'auto' | 'light' | 'dark';
+export type TextSize = 'normal' | 'big' | 'bigger';
 
 interface Saved {
   /** 2 since the light look became the default. */
@@ -11,10 +12,18 @@ interface Saved {
   sound: boolean;
   vibration: boolean;
   awake: boolean;
+  text: TextSize;
 }
 
 const PREFS_KEY = STORAGE_KEY + '-prefs';
-const DEFAULTS: Saved = { v: 2, theme: 'light', sound: false, vibration: true, awake: true };
+const DEFAULTS: Saved = {
+  v: 2,
+  theme: 'light',
+  sound: false,
+  vibration: true,
+  awake: true,
+  text: 'normal',
+};
 
 function read(): Saved {
   try {
@@ -38,6 +47,8 @@ export class Prefs {
   readonly vibration = signal(this.initial.vibration);
   /** Keep the screen on while knitting. */
   readonly awake = signal(this.initial.awake);
+  /** Size of the written instructions. */
+  readonly text = signal(this.initial.text);
   private audio?: AudioContext;
 
   constructor() {
@@ -46,6 +57,7 @@ export class Prefs {
       if (this.theme() === 'auto') root.removeAttribute('data-theme');
       else root.setAttribute('data-theme', this.theme());
     });
+    effect(() => this.document.documentElement.setAttribute('data-text', this.text()));
     effect(() => {
       const saved: Saved = {
         v: DEFAULTS.v,
@@ -53,6 +65,7 @@ export class Prefs {
         sound: this.sound(),
         vibration: this.vibration(),
         awake: this.awake(),
+        text: this.text(),
       };
       try {
         localStorage.setItem(PREFS_KEY, JSON.stringify(saved));

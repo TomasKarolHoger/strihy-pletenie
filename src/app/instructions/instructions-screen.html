@@ -48,6 +48,14 @@
           </h2>
           <button type="button" class="btn" (click)="copy()">Kopírovať návod</button>
         </div>
+        @if (v.sections.length > 1) {
+          <nav class="toc" aria-label="Časti návodu">
+            @for (sec of v.sections; track $index; let i = $index) {
+              <button type="button" (click)="jump(i)">{{ sec.s.title }}</button>
+            }
+            <button type="button" (click)="jump('fin')">Dokončenie</button>
+          </nav>
+        }
         <p class="key">
           Číslo <span class="rc">128</span> je stav počítadla. Keď ho počítadlo ukáže, urobte úpravu
           a pleťte ďalej.
@@ -151,7 +159,7 @@
             }
           </section>
         }
-        <section class="sec">
+        <section class="sec" data-part="fin">
           <h3>Dokončenie celého výrobku</h3>
           <ol class="fin">
             @for (t of v.finishing; track $index) {

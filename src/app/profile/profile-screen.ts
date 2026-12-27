@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Prefs } from '../store/prefs';
-import type { Theme } from '../store/prefs';
+import type { TextSize, Theme } from '../store/prefs';
 import type { Choice } from '../store/choices';
 import { Workspace } from '../store/workspace';
 import { Icon } from '../ui/icon';
@@ -24,6 +24,14 @@ export class ProfileScreen {
     ['dark', 'Tmavý'],
     ['auto', 'Ako zariadenie'],
   ];
+  readonly sizes: Choice[] = [
+    ['normal', 'Bežný'],
+    ['big', 'Väčší'],
+    ['bigger', 'Najväčší'],
+  ];
+  /** Computers do not vibrate, so they are not offered the setting. */
+  readonly canVibrate =
+    'vibrate' in navigator && !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 
   constructor() {
     void navigator.storage?.persisted?.().then((yes) => this.persisted.set(yes));
@@ -31,6 +39,10 @@ export class ProfileScreen {
 
   setTheme(theme: string) {
     this.prefs.theme.set(theme as Theme);
+  }
+
+  setText(size: string) {
+    this.prefs.text.set(size as TextSize);
   }
 
   export() {

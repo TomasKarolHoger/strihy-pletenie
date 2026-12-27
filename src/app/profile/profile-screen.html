@@ -41,11 +41,22 @@
       [value]="prefs.theme()"
       (pick)="setTheme($event)"
     ></div>
+    <span class="lab">Text návodu</span>
+    <div
+      appSegment
+      aria-label="Veľkosť textu návodu"
+      [items]="sizes"
+      [value]="prefs.text()"
+      (pick)="setText($event)"
+    ></div>
   </section>
 
   <section>
     <h2>Pletenie</h2>
-    <p class="hint">Zvuk a vibrácie upozornia, že v ďalšom riadku treba niečo urobiť.</p>
+    <p class="hint">
+      {{ canVibrate ? 'Zvuk a vibrácie upozornia' : 'Zvuk upozorní' }}, že v ďalšom riadku treba
+      niečo urobiť.
+    </p>
     <label class="chk">
       <input
         #sound
@@ -55,15 +66,17 @@
       />
       Zvuk
     </label>
-    <label class="chk">
-      <input
-        #buzz
-        type="checkbox"
-        [checked]="prefs.vibration()"
-        (change)="prefs.vibration.set(buzz.checked)"
-      />
-      Vibrácie (len na telefóne)
-    </label>
+    @if (canVibrate) {
+      <label class="chk">
+        <input
+          #buzz
+          type="checkbox"
+          [checked]="prefs.vibration()"
+          (change)="prefs.vibration.set(buzz.checked)"
+        />
+        Vibrácie
+      </label>
+    }
     <label class="chk">
       <input
         #awake
