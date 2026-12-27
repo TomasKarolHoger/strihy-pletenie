@@ -6,7 +6,7 @@ import { compute, fix, isPat } from '../pattern';
 import type { Project } from '../pattern';
 import { effective } from './effective';
 import { EXAMPLE, EXAMPLE_NAME } from './example';
-import { DOCS_KEY } from './storage-keys';
+import { DOCS_KEY, MOVED_KEY, OLD_TOOL_KEY } from './storage-keys';
 
 export const APP_ID = 'strihy-pletenie';
 
@@ -77,6 +77,24 @@ export function writeDocs(docs: Docs): boolean {
     return true;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Takes over, once, what the original tool saved in this browser. The newer of two versions of a
+ * project stays. Returns the records, or the same array when there was nothing to take.
+ */
+export function takeOverOldTool(docs: Docs): Docs {
+  try {
+    if (localStorage.getItem(MOVED_KEY)) return docs;
+    const old = JSON.parse(localStorage.getItem(OLD_TOOL_KEY) ?? 'null') as unknown;
+    if (!Array.isArray(old)) return docs;
+    const all = importDocs(docs, JSON.stringify({ app: APP_ID, docs: old })).docs;
+    if (!writeDocs(all)) return docs;
+    localStorage.setItem(MOVED_KEY, '1');
+    return all;
+  } catch {
+    return docs;
   }
 }
 

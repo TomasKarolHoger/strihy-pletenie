@@ -18,7 +18,15 @@ import {
   twoBeds,
 } from '../pattern';
 import type { Group, MachineId, Project, SwatchGauge, ZoneSetting } from '../pattern';
-import { exampleDocs, exportText, importDocs, newId, readDocs, writeDocs } from './docs';
+import {
+  exampleDocs,
+  exportText,
+  importDocs,
+  newId,
+  readDocs,
+  takeOverOldTool,
+  writeDocs,
+} from './docs';
 import type { Doc, Docs, Progress, ProjectDoc, SwatchData, SwatchDoc } from './docs';
 import { effective } from './effective';
 import { STORAGE_KEY } from './storage-keys';
@@ -86,9 +94,14 @@ function load(): { state: Saved; docs: Docs } {
     docs = [...exampleDocs(), ...earlierSwatches()];
     writeDocs(docs);
   }
+  const before = new Map(docs);
+  docs = takeOverOldTool(docs);
+  const after = new Map(docs);
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Saved | null;
-    if (saved?.project) {
+    /* the old tool may have had a newer version of the project that was open */
+    const replaced = saved?.id && before.get(saved.id) !== after.get(saved.id);
+    if (saved?.project && !replaced) {
       return { state: { ...blank(), ...saved, project: fix(saved.project) }, docs };
     }
   } catch {

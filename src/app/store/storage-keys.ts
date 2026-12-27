@@ -7,6 +7,10 @@ export function previewScope(address: string) {
   return preview ? '-' + preview[1] : '';
 }
 
+/* "next" is where the app was first published. The names stay, so saved projects are kept. */
 export const STORAGE_KEY =
   'strihy-pletenie-next' + previewScope(globalThis.document?.baseURI ?? '');
 export const DOCS_KEY = STORAGE_KEY + '-docs';
+export const MOVED_KEY = STORAGE_KEY + '-moved';
+/** Where the original tool kept its projects. Only read, never changed. */
+export const OLD_TOOL_KEY = 'strihy-pletaci-stroj';
