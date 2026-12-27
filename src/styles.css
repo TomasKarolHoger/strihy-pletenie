@@ -529,6 +529,7 @@ button.btn {
   min-height: 0;
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 #zadanie {
   overflow-y: auto;
@@ -541,6 +542,11 @@ button.btn {
   display: flex;
   flex-direction: column;
   container-type: inline-size;
+}
+.inst {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
 }
 .res {
   flex: 1;
@@ -1592,16 +1598,37 @@ td {
 }
 
 /* wide enough for the drawing beside the written steps */
-@container (min-width: 860px) {
-  .res {
+@container (min-width: 720px) {
+  /* the pieces and the drawing stay in place, only the written steps scroll */
+  .inst {
+    flex: 1;
+    min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(400px, 0.8fr);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 0.8fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .res {
+    display: contents;
+  }
+  .inst > .pt {
+    grid-area: 1 / 1;
   }
   .stc {
-    position: sticky;
-    top: 0;
-    min-height: calc(100dvh - 139px);
+    grid-area: 2 / 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  /* smaller numbers, so they fit under the drawing without scrolling */
+  .stc .nums {
+    gap: 6px 26px;
+    padding-bottom: 14px;
+  }
+  .stc .nums dd {
+    font-size: 32px;
+  }
+  .res > :last-child {
+    grid-area: 1 / 2 / 3 / 3;
+    overflow-y: auto;
   }
 }
 /* in a narrow column the text of a step goes under its counter values */

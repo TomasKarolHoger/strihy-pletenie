@@ -47,7 +47,7 @@ export class InstructionsScreen {
     /* beside the written steps the drawing may use the height of the screen */
     const beside = w < this.host.clientWidth - 100;
     const hmax = beside
-      ? Math.max(300, Math.min(520, (this.height() - 340) / ZOOM))
+      ? Math.max(300, Math.min(520, (this.height() - 420) / ZOOM))
       : w < 520
         ? 330
         : 400;
