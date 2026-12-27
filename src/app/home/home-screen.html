@@ -34,7 +34,13 @@
   <ul class="cards">
     @for (c of cards(); track c.id) {
       <li [class.on]="c.id === preview()?.id">
-        <button type="button" class="card" (click)="select(c.id)">
+        <button
+          type="button"
+          class="card"
+          (click)="open(c.id)"
+          (mouseenter)="show(c.id)"
+          (focus)="show(c.id)"
+        >
           <span class="card-pic" [innerHTML]="c.thumb"></span>
           <span class="card-text">
             <b>{{ c.name }}</b>
@@ -69,7 +75,7 @@
         <h2>{{ p.name }}</h2>
         <span>{{ p.where }}</span>
       </div>
-      <button type="button" class="btn open" (click)="open(p.id)">Otvoriť</button>
+      <button type="button" class="btn tonal open" (click)="open(p.id)">Otvoriť</button>
       <button type="button" class="btn pri knit" (click)="open(p.id, 'pletiem')">
         {{ p.started ? 'Pokračovať v pletení' : 'Začať pliesť' }}
       </button>

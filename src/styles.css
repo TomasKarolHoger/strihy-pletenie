@@ -138,6 +138,8 @@ a {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.25;
+  color: inherit;
+  text-decoration: none;
 }
 .brand app-icon {
   width: 30px;
@@ -936,6 +938,12 @@ select,
   background: var(--acc);
   border-color: var(--acc);
   color: var(--accink);
+}
+.btn.tonal,
+.btn.tonal:hover:enabled {
+  background: var(--soft);
+  border-color: var(--acc);
+  color: var(--acc);
 }
 .row {
   display: flex;
