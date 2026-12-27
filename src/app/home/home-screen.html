@@ -1,6 +1,10 @@
-<div class="page home">
+<div class="home-list page">
   <header class="home-head">
-    <h1>Moje projekty</h1>
+    <h1>Projekty</h1>
+    <span class="home-icons">
+      <a class="icb" routerLink="/pomoc" aria-label="Pomoc"><app-icon name="help" /></a>
+      <a class="icb" routerLink="/profil" aria-label="Profil"><app-icon name="user" /></a>
+    </span>
     <input
       #query
       class="txt search"
@@ -10,39 +14,28 @@
       [value]="search()"
       (input)="search.set(query.value)"
     />
-    <span class="home-icons">
-      <a class="icb" routerLink="/pomoc" aria-label="Pomoc"><app-icon name="help" /></a>
-      <a class="icb" routerLink="/profil" aria-label="Profil"><app-icon name="user" /></a>
-    </span>
   </header>
 
-  @if (hero(); as h) {
-    @if (!search()) {
-      <section class="hero" aria-label="Pokračovať">
-        <div class="hero-pic" [innerHTML]="h.drawing"></div>
-        <div class="hero-text">
-          <span>{{ h.started ? 'Naposledy ste plietli' : 'Naposledy upravený' }}</span>
-          <h2>{{ h.name }}</h2>
-          <p>{{ h.where }}</p>
-        </div>
-        <button
-          type="button"
-          class="btn pri big"
-          (click)="open(h.id, h.started ? 'pletiem' : 'navod')"
+  @if (preview(); as p) {
+    @if (p.started && !search()) {
+      <button type="button" class="resume" (click)="open(p.id, 'pletiem')">
+        <span
+          ><b>Pokračovať v pletení</b><small>{{ p.name }}, {{ p.where }}</small></span
         >
-          {{ h.started ? 'Pokračovať v pletení' : 'Otvoriť projekt' }}
-        </button>
-      </section>
+        <app-icon name="arrow-left" />
+      </button>
     }
-  } @else {
+  }
+
+  @if (!preview()) {
     <p class="hint">Zatiaľ nemáte žiadny projekt.</p>
   }
 
   <ul class="cards">
     @for (c of cards(); track c.id) {
-      <li>
-        <button type="button" class="card" (click)="open(c.id)">
-          <span class="card-pic"><app-icon [name]="c.icon" /></span>
+      <li [class.on]="c.id === preview()?.id">
+        <button type="button" class="card" (click)="select(c.id)">
+          <span class="card-pic" [innerHTML]="c.thumb"></span>
           <span class="card-text">
             <b>{{ c.name }}</b>
             <small>{{ c.facts }}</small>
@@ -52,10 +45,11 @@
               aria-label="Upletené"
               aria-valuemin="0"
               aria-valuemax="100"
-              [attr.aria-valuenow]="(c.part * 100).toFixed(0)"
+              [attr.aria-valuenow]="c.percent"
               ><i [style.width.%]="c.part * 100"></i
             ></span>
           </span>
+          <span class="card-part">{{ c.percent }} %</span>
         </button>
       </li>
     }
@@ -67,3 +61,27 @@
     <p class="hint">Taký projekt tu nie je.</p>
   }
 </div>
+
+@if (preview(); as p) {
+  <section class="preview" aria-label="Náhľad projektu">
+    <header>
+      <div>
+        <h2>{{ p.name }}</h2>
+        <p>{{ p.where }}</p>
+      </div>
+      <button type="button" class="btn open" (click)="open(p.id)">Otvoriť</button>
+      <button type="button" class="btn pri knit" (click)="open(p.id, 'pletiem')">
+        {{ p.started ? 'Pokračovať v pletení' : 'Začať pliesť' }}
+      </button>
+    </header>
+    <div class="preview-pic" [innerHTML]="p.drawing"></div>
+    <dl class="preview-facts">
+      @for (f of p.facts; track f[1]) {
+        <div>
+          <dt>{{ f[1] }}</dt>
+          <dd>{{ f[0] }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+}

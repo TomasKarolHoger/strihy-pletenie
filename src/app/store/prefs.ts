@@ -5,6 +5,8 @@ import { STORAGE_KEY } from './storage-keys';
 export type Theme = 'auto' | 'light' | 'dark';
 
 interface Saved {
+  /** 2 since the light look became the default. */
+  v: number;
   theme: Theme;
   sound: boolean;
   vibration: boolean;
@@ -12,11 +14,15 @@ interface Saved {
 }
 
 const PREFS_KEY = STORAGE_KEY + '-prefs';
-const DEFAULTS: Saved = { theme: 'auto', sound: false, vibration: true, awake: true };
+const DEFAULTS: Saved = { v: 2, theme: 'light', sound: false, vibration: true, awake: true };
 
 function read(): Saved {
   try {
-    return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as object) };
+    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as Partial<Saved> | null;
+    if (!saved) return DEFAULTS;
+    /* 'auto' saved before was only the old default, nobody had to choose it */
+    if (!saved.v && saved.theme === 'auto') delete saved.theme;
+    return { ...DEFAULTS, ...saved, v: DEFAULTS.v };
   } catch {
     return DEFAULTS;
   }
@@ -42,6 +48,7 @@ export class Prefs {
     });
     effect(() => {
       const saved: Saved = {
+        v: DEFAULTS.v,
         theme: this.theme(),
         sound: this.sound(),
         vibration: this.vibration(),
