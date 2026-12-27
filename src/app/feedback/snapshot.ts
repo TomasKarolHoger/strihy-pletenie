@@ -21,37 +21,29 @@ const dataUrl = (blob: Blob) =>
     reader.readAsDataURL(blob);
   });
 
+const FONT_FACE = /@font-face\s*{[^}]*}/g;
+
 /* an image cannot load a font, so the font is put into it */
 async function fontRules() {
-  const link = document.querySelector<HTMLLinkElement>('link[href*="fonts.googleapis.com"]');
-  if (!link) return '';
-  const css = await (await fetch(link.href)).text();
-  /* Slovak needs only these two sets of letters */
-  const rules = [...css.matchAll(/\/\* (latin|latin-ext) \*\/\s*(@font-face\s*{[^}]*})/g)];
-  const files = new Map<string, Promise<string>>();
-  const embedded = rules.map(async ([, , rule]) => {
-    const url = /url\((https:[^)]+)\)/.exec(rule)?.[1];
-    if (!url) return rule;
-    if (!files.has(url)) {
-      files.set(
-        url,
-        fetch(url)
-          .then((r) => r.blob())
-          .then(dataUrl),
-      );
-    }
-    return rule.replace(url, await files.get(url)!);
+  const sheets = [...document.styleSheets].map(async ({ href, ownerNode }) => {
+    const css = href ? await (await fetch(href)).text() : (ownerNode?.textContent ?? '');
+    const rules = (css.match(FONT_FACE) ?? []).map(async (rule) => {
+      const url = /url\(["']?([^"')]+)["']?\)/.exec(rule)?.[1];
+      if (!url) return rule;
+      const file = await fetch(new URL(url, href ?? document.baseURI));
+      return rule.replace(url, await dataUrl(await file.blob()));
+    });
+    return (await Promise.all(rules)).join('\n');
   });
-  return (await Promise.all(embedded)).join('\n');
+  return (await Promise.all(sheets)).join('\n');
 }
 let fonts: Promise<string> | undefined;
 
 /* as they were written, a rule read back from the browser can lose a border with a variable */
 async function ownRules() {
   const texts = [...document.styleSheets].map(async ({ href, ownerNode }) => {
-    if (!href) return ownerNode?.textContent ?? '';
-    /* a sheet of another site is only the font */
-    return href.startsWith(location.origin) ? (await fetch(href)).text() : '';
+    const css = href ? await (await fetch(href)).text() : (ownerNode?.textContent ?? '');
+    return css.replace(FONT_FACE, '');
   });
   return (await Promise.all(texts)).join('\n');
 }

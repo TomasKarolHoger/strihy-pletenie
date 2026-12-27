@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Installable } from '../store/installable';
 import { Prefs } from '../store/prefs';
 import type { TextSize, Theme } from '../store/prefs';
 import type { Choice } from '../store/choices';
@@ -17,6 +18,7 @@ import { Segment } from '../ui/segment';
 export class ProfileScreen {
   readonly store = inject(Workspace);
   readonly prefs = inject(Prefs);
+  readonly installable = inject(Installable);
   /** True when the browser promised not to delete the projects by itself. */
   readonly persisted = signal(false);
   readonly themes: Choice[] = [

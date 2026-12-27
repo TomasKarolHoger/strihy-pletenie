@@ -10,6 +10,18 @@
     <p class="hint">Pripravujeme. Po prihlásení budú projekty na všetkých zariadeniach.</p>
   </section>
 
+  @if (installable.canInstall()) {
+    <section>
+      <h2>Appka v zariadení</h2>
+      <p class="hint">Bude mať vlastnú ikonu a okno a otvorí sa aj bez internetu.</p>
+      <div class="row">
+        <button type="button" class="btn pri" (click)="installable.install()">
+          Nainštalovať appku
+        </button>
+      </div>
+    </section>
+  }
+
   <section>
     <h2>Zálohy</h2>
     <p class="hint">
