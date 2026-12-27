@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
-import { STORAGE_KEY, Workspace } from './store/workspace';
+import { STORAGE_KEY } from './store/storage-keys';
+import { Workspace } from './store/workspace';
 
 async function render() {
   const fixture = TestBed.createComponent(App);

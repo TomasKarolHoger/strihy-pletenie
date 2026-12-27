@@ -21,4 +21,7 @@ npm run build
 The app under construction is published next to the current tool, at
 https://tomaskarolhoger.github.io/strihy-pletenie/next/. It keeps its own data in the browser.
 
-Every pull request is tested and built. Every merge to `main` is published to GitHub Pages.
+Every pull request is tested and built, and gets a preview at
+`https://tomaskarolhoger.github.io/strihy-pletenie/pr-preview/pr-<number>/`, linked in a comment on
+it. A preview keeps its own data and is removed when the pull request is closed. Every merge to
+`main` is published. GitHub Pages serves the `gh-pages` branch, which only the workflow writes.

@@ -6,8 +6,8 @@ import { compute, fix, isPat } from '../pattern';
 import type { Project } from '../pattern';
 import { effective } from './effective';
 import { EXAMPLE, EXAMPLE_NAME } from './example';
+import { DOCS_KEY } from './storage-keys';
 
-export const DOCS_KEY = 'strihy-pletenie-next-docs';
 export const APP_ID = 'strihy-pletenie';
 
 /** Where the knitting of one piece is: section, row counter, repeat and copy. */
