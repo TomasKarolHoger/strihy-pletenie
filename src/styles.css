@@ -1757,6 +1757,12 @@ td {
     display: none;
   }
 }
+/* the menu repeats only what a narrow screen has no button for */
+@media (min-width: 781px) {
+  .narrow-only {
+    display: none !important;
+  }
+}
 @media (max-width: 780px) {
   .shell,
   .shell[data-layout] {
