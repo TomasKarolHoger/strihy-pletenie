@@ -32,9 +32,7 @@ export class Menu {
     if (!event.composedPath().includes(this.element)) this.open.set(false);
   }
 
-  /* an item marked data-keep asks for a second press, so the list stays open */
   picked(event: Event) {
-    const button = (event.target as HTMLElement).closest('button');
-    if (button && !button.hasAttribute('data-keep')) this.open.set(false);
+    if ((event.target as HTMLElement).closest('button')) this.open.set(false);
   }
 }

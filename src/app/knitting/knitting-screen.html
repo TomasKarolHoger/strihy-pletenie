@@ -10,12 +10,6 @@
   <app-menu label="Možnosti pletenia">
     <button type="button" (click)="openSetting()">Nastaviť počítadlo</button>
     <button type="button" (click)="restart()">Diel od začiatku</button>
-    <button type="button" (click)="prefs.sound.set(!prefs.sound())">
-      Zvuk: {{ prefs.sound() ? 'zapnutý' : 'vypnutý' }}
-    </button>
-    <button type="button" (click)="prefs.vibration.set(!prefs.vibration())">
-      Vibrácie: {{ prefs.vibration() ? 'zapnuté' : 'vypnuté' }}
-    </button>
   </app-menu>
 </header>
 <div class="kn">
@@ -64,6 +58,21 @@
       }
     </div>
   </div>
+  @if (setting()) {
+    <form class="row set" (submit)="$event.preventDefault(); setCounter(counter.value)">
+      <span class="inp">
+        <input
+          #counter
+          inputmode="numeric"
+          autocomplete="off"
+          aria-label="Nový stav počítadla"
+          placeholder="Stav"
+        />
+      </span>
+      <button type="submit" class="btn">Nastaviť</button>
+      <button type="button" class="btn ghost" (click)="setting.set(false)">Zrušiť</button>
+    </form>
+  }
   <div aria-live="polite">
     @for (c of v.cards; track $index) {
       <div class="now" [class.do]="c.kind === 'do'" [class.miss]="c.kind === 'miss'">
@@ -104,19 +113,6 @@
   @if (v.next) {
     <p class="nxt">{{ v.next }}</p>
   }
-  <details #setting class="in">
-    <summary>Nastaviť počítadlo</summary>
-    <div class="row">
-      <span class="inp" style="width: 126px">
-        <input #counter inputmode="numeric" autocomplete="off" aria-label="Nový stav počítadla" />
-      </span>
-      <button type="button" class="btn" (click)="setCounter(counter.value)">Nastaviť</button>
-      <button type="button" class="btn" (click)="restart()">Diel od začiatku</button>
-    </div>
-    <p class="hint">
-      Na počítači pridáva riadok medzerník alebo šípka doprava, šípka doľava uberá.
-    </p>
-  </details>
   <div class="ctl">
     <div class="jmp" role="group" aria-label="Posun o viac riadkov naraz">
       @for (n of [10, 20, 30]; track n) {

@@ -115,6 +115,15 @@ export class InstructionsScreen {
     this.store.showPiece(id);
   }
 
+  /** Scrolls to a part of the written instructions. */
+  jump(part: number | 'fin') {
+    const name = part === 'fin' ? '[data-part="fin"]' : `[data-i="${part}"]`;
+    const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    this.host
+      .querySelector(`#steps .sec${name}`)
+      ?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  }
+
   ticked(step: string) {
     return !!this.store.progress()[this.store.piece().id]?.tick?.includes(step);
   }

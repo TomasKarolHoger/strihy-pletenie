@@ -78,6 +78,11 @@ export class GaugeSection {
     this.store.swatches().some((s) => s.id === this.selected()) ? this.selected() : '',
   );
 
+  /** Without a number above zero nothing can be calculated. */
+  wrong(value: unknown) {
+    return !(typeof value === 'number' && value > 0);
+  }
+
   setMachine(value: string) {
     this.store.setMachine(value as MachineId);
   }

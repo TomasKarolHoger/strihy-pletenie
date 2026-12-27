@@ -36,10 +36,11 @@
   @for (f of v.fields; track f[0]) {
     <div class="f">
       <label [for]="'ga-' + f[0]">{{ f[1] }}</label>
-      <span class="inp">
+      <span class="inp" [class.bad]="wrong(v.st.ga[f[0]])">
         <input
           #el
           [id]="'ga-' + f[0]"
+          [attr.aria-invalid]="wrong(v.st.ga[f[0]])"
           inputmode="decimal"
           autocomplete="off"
           [appValue]="value(v.st.ga[f[0]])"
@@ -49,6 +50,9 @@
           <i>{{ f[2] }}</i>
         }
       </span>
+      @if (wrong(v.st.ga[f[0]])) {
+        <small class="err">Zadajte číslo väčšie ako 0</small>
+      }
     </div>
   }
 </div>

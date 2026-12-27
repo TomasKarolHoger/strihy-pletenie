@@ -40,6 +40,8 @@ export class App {
       )
       .subscribe((e) => {
         const before = this.url();
+        /* an offer to take something back belongs to the screen where it was made */
+        if (this.store.toastUndo()) this.store.dismiss();
         this.url.set(e.urlAfterRedirects);
         /* a new project made from a saved one is kept once its screen is left */
         const choosing = e.urlAfterRedirects === '/projekt/zadanie/vyrobok';

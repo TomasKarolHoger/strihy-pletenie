@@ -843,6 +843,12 @@ label.f > span:first-child {
   border-color: var(--bad);
   box-shadow: inset 0 0 0 1px var(--bad);
 }
+.err {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--bad);
+}
 .back {
   border: 0;
   background: none;
@@ -1298,6 +1304,41 @@ details.in > summary {
 }
 .sec {
   margin: 27.5px 0 0;
+  scroll-margin-top: 100px;
+}
+/* the parts of the instructions, always at hand while the steps scroll */
+.toc {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 0 2px;
+  flex-wrap: wrap;
+  margin: 14px -10px 0;
+  padding: 6px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.toc button {
+  flex: none;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mut);
+  font-size: 15px;
+  font-weight: 600;
+}
+.toc button:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+[data-text='big'] #steps {
+  zoom: 1.15;
+}
+[data-text='bigger'] #steps {
+  zoom: 1.3;
 }
 .sec h3 {
   font-size: 23px;
@@ -1488,6 +1529,9 @@ td {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   min-height: max(780px, 100dvh);
+}
+.set .inp {
+  width: 126px;
 }
 .kn-bar {
   grid-column: 1 / -1;
@@ -1684,6 +1728,31 @@ td {
   max-width: calc(100vw - 37px);
   box-shadow: 0 7px 27.5px #0006;
 }
+#toast:has(button) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 6px;
+  padding-right: 6px;
+}
+#toast button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff2;
+  color: inherit;
+  font-weight: 600;
+}
+#toast button:hover {
+  background: #fff3;
+}
+/* the row buttons are at the bottom while knitting */
+.shell[data-layout='focus'] ~ #toast {
+  top: 84px;
+  bottom: auto;
+}
 
 /* wide enough for the drawing beside the written steps */
 @container (min-width: 720px) {
@@ -1856,6 +1925,12 @@ td {
   }
   #toast {
     bottom: 92px;
+  }
+  .toc {
+    top: 69px;
+  }
+  .sec {
+    scroll-margin-top: 96px;
   }
   .nums,
   .warn,

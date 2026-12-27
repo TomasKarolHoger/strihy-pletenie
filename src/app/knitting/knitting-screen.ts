@@ -37,7 +37,9 @@ const ZOOM = 1.15;
 export class KnittingScreen {
   readonly store = inject(Workspace);
   readonly prefs = inject(Prefs);
-  private readonly setting = viewChild.required<ElementRef<HTMLDetailsElement>>('setting');
+  /** The field for a new counter value is open. */
+  readonly setting = signal(false);
+  private readonly counter = viewChild<ElementRef<HTMLInputElement>>('counter');
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('picture');
   private readonly size = signal({ w: 0, h: 0 });
   private readonly jumped = signal<Leap | null>(null);
@@ -208,8 +210,22 @@ export class KnittingScreen {
     this.go({ rc });
   }
 
+  /* a big move is easily made by mistake, so it can be taken back */
+  private move(change: Progress, message: string) {
+    const { p, i, rc, op, kus, done } = this.at();
+    const tick = this.store.progress()[p.id]?.tick ?? [];
+    this.go(change);
+    this.store.notify(message, () => {
+      this.jumped.set(null);
+      this.store.setProgress(p.id, { i, rc, op, kus, done, tick });
+    });
+  }
+
   openSection(i: number) {
-    this.go({ i, rc: this.store.piece().secs[i].rc0, op: 1, done: false });
+    const q = this.at();
+    const { rc0, title } = q.p.secs[i];
+    if (q.i === i && q.rc === rc0 && q.op === 1 && !q.done) return;
+    this.move({ i, rc: rc0, op: 1, done: false }, `Ste na začiatku časti ${title}.`);
   }
 
   setCounter(text: string) {
@@ -219,18 +235,19 @@ export class KnittingScreen {
       this.store.notify(`V tejto časti ide počítadlo od ${rc3(s.rc0)} po ${rc3(s.rc1)}.`);
       return;
     }
-    this.go({ rc: Math.round(x), done: false });
+    this.setting.set(false);
+    this.move({ rc: Math.round(x), done: false }, `Počítadlo je na ${rc3(Math.round(x))}.`);
   }
 
   openSetting() {
-    const details = this.setting().nativeElement;
-    details.open = true;
+    this.setting.set(true);
     /* after the menu has closed */
-    setTimeout(() => details.querySelector('input')?.focus());
+    setTimeout(() => this.counter()?.nativeElement.focus());
   }
 
   restart() {
-    this.go({ i: 0, rc: this.store.piece().secs[0].rc0, op: 1, kus: 1, done: false, tick: [] });
+    const rc = this.store.piece().secs[0].rc0;
+    this.move({ i: 0, rc, op: 1, kus: 1, done: false, tick: [] }, 'Diel začína od začiatku.');
   }
 
   /* space and arrows count rows on a computer */
