@@ -151,4 +151,22 @@ describe('input screen', () => {
     expect(print).toHaveBeenCalled();
     sheet.remove();
   });
+
+  it('lets the import button open the file chooser', async () => {
+    const { page, button } = await render();
+    const input = page.querySelector<HTMLInputElement>('input[type=file]')!;
+    let cancelled: boolean | undefined;
+    /* registered on the document, so it runs after every listener on the way up */
+    const watch = (event: Event) => {
+      if (event.target !== input) return;
+      cancelled = event.defaultPrevented;
+      event.preventDefault();
+    };
+    document.addEventListener('click', watch);
+    document.body.append(page);
+    button('Importovať').click();
+    document.removeEventListener('click', watch);
+    page.remove();
+    expect(cancelled).toBe(false);
+  });
 });
