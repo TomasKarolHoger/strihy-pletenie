@@ -2,7 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { compute, rc3 } from '../pattern';
-import { svgOf } from '../instructions/drawing';
+import { outline, svgOf } from '../instructions/drawing';
+import { facts } from '../instructions/facts';
 import { position } from '../knitting/counter';
 import { GARMENTS } from '../store/choices';
 import type { ProjectDoc } from '../store/docs';
@@ -12,6 +13,8 @@ import { Workspace } from '../store/workspace';
 import { Icon } from '../ui/icon';
 
 const DAY = 86_400_000;
+/** Wide enough for the list and the preview side by side. */
+const WIDE = '(min-width:1100px)';
 
 function when(time: number) {
   if (time <= 1) return '';
@@ -26,6 +29,7 @@ function when(time: number) {
 @Component({
   selector: 'app-home',
   imports: [Icon, RouterLink],
+  host: { class: 'home' },
   templateUrl: './home-screen.html',
 })
 export class HomeScreen {
@@ -33,17 +37,20 @@ export class HomeScreen {
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
   readonly search = signal('');
+  private readonly chosen = signal<string | null>(null);
 
   private readonly all = computed(() =>
     this.store.projects().map(([id, doc]) => {
       const garment = GARMENTS.find((g) => g.id === doc.st.g)!;
-      const facts = [garment.name, doc.st.mach.toUpperCase(), when(doc.upd)];
+      const list = [garment.name, doc.st.mach.toUpperCase(), when(doc.upd)];
+      const part = knitted(doc);
       return {
         id,
         name: doc.name,
-        icon: garment.icon,
-        facts: facts.filter(Boolean).join(', '),
-        part: knitted(doc),
+        facts: list.filter(Boolean).join(', '),
+        part,
+        percent: Math.round(part * 100),
+        thumb: this.thumb(doc),
       };
     }),
   );
@@ -51,32 +58,65 @@ export class HomeScreen {
     const wanted = this.search().trim().toLocaleLowerCase('sk');
     return this.all().filter((c) => c.name.toLocaleLowerCase('sk').includes(wanted));
   });
-  readonly hero = computed(() => {
-    const latest = this.store.projects()[0];
-    return latest ? this.describe(...latest) : null;
+  /** The project shown beside the list: the chosen one, else the last one used. */
+  readonly preview = computed(() => {
+    const all = this.store.projects();
+    const entry = all.find(([id]) => id === this.chosen()) ?? all[0];
+    return entry ? this.describe(...entry) : null;
   });
 
+  private piece(doc: ProjectDoc) {
+    const res = compute(effective(doc.st));
+    return { res, piece: res.pieces.find((p) => p.id === doc.piece) ?? res.pieces[0] };
+  }
+
+  /** The bare shape of the piece, for the list. */
+  private thumb(doc: ProjectDoc) {
+    const { res, piece } = this.piece(doc);
+    const shapes = outline({ st: doc.st, res }, piece).parts.flatMap((part) =>
+      part.patches.map((patch) => [...patch.L, ...[...patch.R].reverse()]),
+    );
+    const points = shapes.flat();
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    const [x0, x1, y1] = [Math.min(...xs), Math.max(...xs), Math.max(...ys)];
+    const svg = shapes
+      .map(
+        (shape) =>
+          `<polygon points="${shape.map(([x, y]) => `${(x - x0).toFixed(1)},${(y1 - y).toFixed(1)}`).join(' ')}"/>`,
+      )
+      .join('');
+    return this.sanitizer.bypassSecurityTrustHtml(
+      `<svg viewBox="0 0 ${(x1 - x0).toFixed(1)} ${(y1 - Math.min(...ys)).toFixed(1)}" aria-hidden="true">${svg}</svg>`,
+    );
+  }
+
   private describe(id: string, doc: ProjectDoc) {
-    const st = effective(doc.st);
-    const res = compute(st);
-    const piece = res.pieces.find((p) => p.id === doc.piece) ?? res.pieces[0];
+    const { res, piece } = this.piece(doc);
     const saved = doc.prog[piece.id];
     const started = Object.values(doc.prog).some((p) => p.i !== undefined);
     const at = position(piece, saved);
-    let where = 'Zatiaľ nepletené';
+    let where = `${piece.name}, zatiaľ nepletené`;
     if (started) {
       where = at.done
         ? `${piece.name}, hotový`
         : `${piece.name}, riadok ${rc3(at.rc)} z ${rc3(at.s.rc1)}`;
     }
-    const drawing = svgOf({ st: doc.st, res }, piece, { id: 'h', w: 250, hmax: 140 });
+    const drawing = svgOf({ st: doc.st, res }, piece, { id: 'h', w: 560, hmax: 420 });
     return {
       id,
       name: doc.name,
       started,
       where,
+      facts: facts(res, piece).slice(0, 4),
       drawing: this.sanitizer.bypassSecurityTrustHtml(drawing),
     };
+  }
+
+  /** With room for the preview a click only chooses, else it opens the project. */
+  select(id: string) {
+    if (globalThis.matchMedia?.(WIDE).matches) this.chosen.set(id);
+    else this.open(id);
   }
 
   open(id: string, screen: 'navod' | 'pletiem' = 'navod') {

@@ -25,11 +25,11 @@ export class App {
   private readonly router = inject(Router);
   private readonly url = signal('/');
 
-  /** A project has a narrow side bar, knitting and the guide have none. */
+  /** A project narrows the side bar on smaller screens, knitting and the guide have none. */
   readonly layout = computed(() => {
     const url = this.url();
     if (url.startsWith('/projekt/pletiem') || url.startsWith('/novy')) return 'focus';
-    return url.startsWith('/projekt') ? 'rail' : 'full';
+    return url.startsWith('/projekt') ? 'project' : 'full';
   });
 
   constructor() {
