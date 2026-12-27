@@ -22,6 +22,14 @@ export class ProjectsDialog {
     this.dialog().nativeElement.close();
   }
 
+  /*
+   * A click beside the window closes it. This has to be a method without a return value: a
+   * listener that returns false cancels the click, which stops the file chooser of the import.
+   */
+  closeFromBackdrop(event: Event) {
+    if (event.target === this.dialog().nativeElement) this.close();
+  }
+
   describe(id: string, doc: ProjectDoc) {
     const date = doc.upd > 1 ? ', ' + new Date(doc.upd).toLocaleDateString('sk-SK') : '';
     const current = id === this.store.id() ? ', práve otvorený' : '';
