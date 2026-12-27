@@ -46,11 +46,8 @@ export class InstructionsScreen {
     const piece = this.store.piece();
     /* beside the written steps the drawing may use the height of the screen */
     const beside = w < this.host.clientWidth - 100;
-    const hmax = beside
-      ? Math.max(300, Math.min(520, (this.height() - 420) / ZOOM))
-      : w < 520
-        ? 330
-        : 400;
+    /* 96 is what the drawing needs around the piece: the needle bed and the width below */
+    const hmax = beside ? Math.max(300, this.height() / ZOOM - 96) : 520;
     const options = { id: 'n', w: w / ZOOM, z: ZOOM, hmax };
     const shown = pic(source, piece, options);
     return { shown, svg: svgOf(source, piece, options, shown) };
@@ -108,7 +105,10 @@ export class InstructionsScreen {
 
   measure() {
     this.width.set(this.box().nativeElement.clientWidth);
-    this.height.set(window.innerHeight);
+    /* what is left under the pieces once the numbers have their place */
+    const area = this.box().nativeElement.closest('.stc');
+    const nums = area?.querySelector<HTMLElement>('.nums');
+    this.height.set((area?.clientHeight ?? 0) - (nums?.offsetHeight ?? 0));
   }
 
   show(id: string) {

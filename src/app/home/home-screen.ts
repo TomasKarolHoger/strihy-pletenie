@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { compute, rc3 } from '../pattern';
@@ -15,6 +15,8 @@ import { Icon } from '../ui/icon';
 const DAY = 86_400_000;
 /** Wide enough for the list and the preview side by side. */
 const WIDE = '(min-width:1100px)';
+/* text and needles of the preview drawing are this much bigger than drawn */
+const ZOOM = 1.2;
 
 function when(time: number) {
   if (time <= 1) return '';
@@ -38,6 +40,21 @@ export class HomeScreen {
   private readonly sanitizer = inject(DomSanitizer);
   readonly search = signal('');
   private readonly chosen = signal<string | null>(null);
+  private readonly picture = viewChild<ElementRef<HTMLElement>>('picture');
+  /** Room for the preview drawing. */
+  private readonly room = signal({ w: 0, h: 0 });
+
+  constructor() {
+    effect((onCleanup) => {
+      const box = this.picture()?.nativeElement;
+      if (!box || typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() =>
+        this.room.set({ w: box.clientWidth, h: box.clientHeight }),
+      );
+      observer.observe(box);
+      onCleanup(() => observer.disconnect());
+    });
+  }
 
   private readonly all = computed(() =>
     this.store.projects().map(([id, doc]) => {
@@ -102,7 +119,10 @@ export class HomeScreen {
         ? `${piece.name}, hotový`
         : `${piece.name}, riadok ${rc3(at.rc)} z ${rc3(at.s.rc1)}`;
     }
-    const drawing = svgOf({ st: doc.st, res }, piece, { id: 'h', w: 560, hmax: 420 });
+    /* drawn to the shape of the room, so it can fill it */
+    const { w, h } = this.room();
+    const size = w ? { w: w / ZOOM, hmax: Math.max(200, h / ZOOM - 96) } : { w: 560, hmax: 420 };
+    const drawing = svgOf({ st: doc.st, res }, piece, { id: 'h', ...size });
     return {
       id,
       name: doc.name,
