@@ -531,8 +531,9 @@ export function pic(source: Source, p: Piece, o: PicOptions) {
   }
   /* lôžko a ihly */
   const hb = M.needles / 2,
-    l0 = Math.max(XN(-hb), -9),
-    r0 = Math.min(XN(hb), W + 9),
+    /* while knitting the bed runs off the edges, on the whole drawing it ends inside them */
+    l0 = Math.max(XN(-hb), k ? -9 : 1),
+    r0 = Math.min(XN(hb), k ? W + 9 : W - 1),
     un = (x: number) => ((x - cx) / sc + (a + b) / 2) * gs,
     vis = [Math.max(-hb, Math.floor(un(l0))), Math.min(hb, Math.ceil(un(r0)))],
     nx = f1(Math.min(2.2, Math.max(1, sx * 0.42)));

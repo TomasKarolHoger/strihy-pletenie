@@ -64,10 +64,10 @@
 
 @if (preview(); as p) {
   <section class="preview" aria-label="Náhľad projektu">
-    <header>
-      <div>
+    <header class="bar">
+      <div class="bar-title">
         <h2>{{ p.name }}</h2>
-        <p>{{ p.where }}</p>
+        <span>{{ p.where }}</span>
       </div>
       <button type="button" class="btn open" (click)="open(p.id)">Otvoriť</button>
       <button type="button" class="btn pri knit" (click)="open(p.id, 'pletiem')">

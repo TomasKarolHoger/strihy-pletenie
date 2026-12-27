@@ -49,7 +49,7 @@ export class HomeScreen {
       const box = this.picture()?.nativeElement;
       if (!box || typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(() =>
-        this.room.set({ w: box.clientWidth, h: box.clientHeight }),
+        this.room.set({ w: box.clientWidth - 24, h: box.clientHeight - 24 }),
       );
       observer.observe(box);
       onCleanup(() => observer.disconnect());
