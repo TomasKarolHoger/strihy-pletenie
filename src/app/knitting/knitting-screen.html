@@ -1,4 +1,23 @@
 @let v = view();
+<header class="bar kn-bar">
+  <a class="icb" routerLink="/projekt/navod" aria-label="Späť na návod"
+    ><app-icon name="arrow-left"
+  /></a>
+  <div class="bar-title">
+    <h1>{{ v.p.name }}</h1>
+    <span>{{ store.title() }}, riadok {{ rc3(v.rc) }} z {{ rc3(v.s.rc1) }}</span>
+  </div>
+  <app-menu label="Možnosti pletenia">
+    <button type="button" (click)="openSetting()">Nastaviť počítadlo</button>
+    <button type="button" (click)="restart()">Diel od začiatku</button>
+    <button type="button" (click)="prefs.sound.set(!prefs.sound())">
+      Zvuk: {{ prefs.sound() ? 'zapnutý' : 'vypnutý' }}
+    </button>
+    <button type="button" (click)="prefs.vibration.set(!prefs.vibration())">
+      Vibrácie: {{ prefs.vibration() ? 'zapnuté' : 'vypnuté' }}
+    </button>
+  </app-menu>
+</header>
 <div class="kn">
   <div class="pt" role="tablist" aria-label="Diely" (keydown)="moveTab($event)">
     @for (p of v.pieces; track p.id) {
@@ -85,7 +104,7 @@
   @if (v.next) {
     <p class="nxt">{{ v.next }}</p>
   }
-  <details class="in">
+  <details #setting class="in">
     <summary>Nastaviť počítadlo</summary>
     <div class="row">
       <span class="inp" style="width: 126px">

@@ -5,19 +5,17 @@ import { COLORS } from '../store/choices';
 import { inputValue, parseNumber } from '../store/text';
 import { Workspace } from '../store/workspace';
 import { AppValue } from '../ui/app-value';
-import { openOnStart } from './section-open';
 
 type NumberKey = 'ww' | 'wh' | 'wt';
 
 @Component({
   selector: 'details[appYarnSection]',
   imports: [AppValue],
-  host: { class: 's', '[attr.open]': 'open' },
+  host: { class: 's' },
   templateUrl: './yarn-section.html',
 })
 export class YarnSection {
   readonly store = inject(Workspace);
-  readonly open = openOnStart(false);
   readonly colors = COLORS;
   readonly value = inputValue;
   readonly kinds = [

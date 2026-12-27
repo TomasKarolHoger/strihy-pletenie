@@ -1,13 +1,15 @@
 import { Component, computed, inject } from '@angular/core';
+import { fmt } from '../pattern';
 import { Workspace } from '../store/workspace';
 import { MeasureList } from './measure-list';
-import { openOnStart } from './section-open';
 
 @Component({
   selector: 'details[appFinishedSection]',
   imports: [MeasureList],
-  host: { class: 's', '[attr.open]': 'open' },
-  template: `<summary>Miery výrobku</summary>
+  host: { class: 's' },
+  template: `<summary>
+      Miery výrobku <small>{{ size() }}</small>
+    </summary>
     <p class="hint" style="margin-top: 0">
       Vyplnené sú podľa veľkosti a voľnosti. Každú môžete prepísať, návod sa hneď prepočíta.
     </p>
@@ -20,7 +22,10 @@ import { openOnStart } from './section-open';
 })
 export class FinishedSection {
   readonly store = inject(Workspace);
-  readonly open = openOnStart(false);
   readonly fields = computed(() => this.store.result().fields.list.filter((f) => !f.body));
+  readonly size = computed(() => {
+    const { w, h } = this.store.result().pieces[0];
+    return `${fmt(w)} × ${fmt(h)} cm`;
+  });
   readonly edited = computed(() => this.fields().some((f) => f.edited));
 }

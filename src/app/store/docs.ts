@@ -17,6 +17,8 @@ export interface Progress {
   op?: number;
   kus?: number;
   done?: boolean;
+  /** Steps of the written instructions that were ticked off. */
+  tick?: string[];
 }
 
 export type SwatchData = Pick<Project, 'mach' | 'two155' | 'ga' | 'yarn' | 'col' | 'pg'> & {

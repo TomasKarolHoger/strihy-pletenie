@@ -1,0 +1,24 @@
+<header appPageBar heading="Vzorky"></header>
+<div class="page narrow">
+  @if (!items().length) {
+    <p class="hint">
+      Zatiaľ nemáte uloženú vzorku. Uložíte ju v projekte, v Zadaní v časti Stroj a vzorka.
+    </p>
+  } @else {
+    <p class="hint">Uloženú vzorku použijete v projekte, v Zadaní v časti Stroj a vzorka.</p>
+  }
+  <ul class="rows">
+    @for (s of items(); track s.id) {
+      <li>
+        <i class="yarn-dot" [style.background]="s.color"></i>
+        <div>
+          <b>{{ s.name }}</b>
+          <small>{{ s.facts }}</small>
+        </div>
+        <button type="button" class="btn" [class.pri]="doomed() === s.id" (click)="remove(s.id)">
+          {{ doomed() === s.id ? 'Naozaj vymazať?' : 'Vymazať' }}
+        </button>
+      </li>
+    }
+  </ul>
+</div>

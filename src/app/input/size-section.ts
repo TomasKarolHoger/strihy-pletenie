@@ -8,17 +8,15 @@ import { Workspace } from '../store/workspace';
 import { AppValue } from '../ui/app-value';
 import { Segment } from '../ui/segment';
 import { MeasureList } from './measure-list';
-import { openOnStart } from './section-open';
 
 @Component({
   selector: 'details[appSizeSection]',
   imports: [AppValue, MeasureList, Segment],
-  host: { class: 's', '[attr.open]': 'open' },
+  host: { class: 's' },
   templateUrl: './size-section.html',
 })
 export class SizeSection {
   readonly store = inject(Workspace);
-  readonly open = openOnStart(false);
 
   readonly view = computed(() => {
     const st = this.store.project();

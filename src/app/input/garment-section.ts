@@ -1,13 +1,14 @@
 import { Component, computed, inject } from '@angular/core';
 import { GARMENTS } from '../store/choices';
 import { Workspace } from '../store/workspace';
-import { openOnStart } from './section-open';
+import { Icon } from '../ui/icon';
 
 @Component({
   selector: 'details[appGarmentSection]',
-  host: { class: 's', '[attr.open]': 'open' },
+  imports: [Icon],
+  host: { class: 's' },
   template: `<summary>
-      Čo pletiem <small>{{ current() }}</small>
+      Výrobok <small>{{ current() }}</small>
     </summary>
     <div class="gar">
       @for (g of garments; track g.id) {
@@ -16,14 +17,13 @@ import { openOnStart } from './section-open';
           [attr.aria-pressed]="g.id === store.project().g"
           (click)="store.setGarment(g.id)"
         >
-          <svg viewBox="0 0 40 40" aria-hidden="true"><path [attr.d]="g.icon" /></svg>{{ g.name }}
+          <app-icon [name]="g.icon" />{{ g.name }}
         </button>
       }
     </div>`,
 })
 export class GarmentSection {
   readonly store = inject(Workspace);
-  readonly open = openOnStart(true);
   readonly garments = GARMENTS;
   readonly current = computed(() => GARMENTS.find((g) => g.id === this.store.project().g)!.name);
 }

@@ -1,0 +1,24 @@
+<div class="wizard">
+  <header class="bar">
+    <a class="icb" [routerLink]="previous()" aria-label="Späť"><app-icon name="arrow-left" /></a>
+    <div class="bar-title">
+      <h1>{{ view().title }}</h1>
+      <span>Krok {{ at() }} zo {{ steps.length }}</span>
+    </div>
+    <a class="btn ghost" routerLink="/">Zrušiť</a>
+  </header>
+  <div class="steps-bar" aria-hidden="true">
+    @for (s of steps; track $index) {
+      <i [class.on]="$index < at()"></i>
+    }
+  </div>
+  <section appInputScreen class="wizard-body" [only]="view().parts"></section>
+  <footer class="wizard-foot">
+    @if (at() > 1) {
+      <a class="btn big" [routerLink]="previous()">Späť</a>
+    }
+    <button type="button" class="btn pri big" (click)="next()">
+      {{ at() === steps.length ? 'Vytvoriť návod' : 'Ďalej' }}
+    </button>
+  </footer>
+</div>

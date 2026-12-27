@@ -1,13 +1,23 @@
 import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { App } from './app';
+import { routes } from './app.routes';
 import { STORAGE_KEY } from './store/storage-keys';
 import { Workspace } from './store/workspace';
 
-async function render() {
+async function render(url = '/projekt/zadanie') {
+  TestBed.configureTestingModule({
+    providers: [provideRouter(routes, withComponentInputBinding())],
+  });
   const fixture = TestBed.createComponent(App);
-  await fixture.whenStable();
-  const page = fixture.nativeElement as HTMLElement;
+  const router = TestBed.inject(Router);
   const settle = () => fixture.whenStable();
+  const go = async (to: string) => {
+    await router.navigateByUrl(to);
+    await settle();
+  };
+  await go(url);
+  const page = fixture.nativeElement as HTMLElement;
   const button = (text: string) =>
     [...page.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
   const input = (id: string) => page.querySelector<HTMLInputElement>('#' + id)!;
@@ -16,7 +26,11 @@ async function render() {
     input(id).dispatchEvent(new Event('input'));
     await settle();
   };
-  return { page, settle, button, input, type, store: TestBed.inject(Workspace) };
+  const click = async (element: Element) => {
+    (element as HTMLElement).click();
+    await settle();
+  };
+  return { page, settle, go, click, button, input, type, router, store: TestBed.inject(Workspace) };
 }
 
 describe('input screen', () => {
@@ -24,7 +38,6 @@ describe('input screen', () => {
 
   it('opens with the example project', async () => {
     const { page, input } = await render();
-    expect(page.querySelector('h1')?.textContent).toContain('Strihy pre pletací stroj');
     expect(page.querySelectorAll('.gar button').length).toBe(17);
     expect(input('own-B').value).toBe('85');
     expect(input('over-len').value).toBe('60');
@@ -89,11 +102,7 @@ describe('input screen', () => {
   });
 
   it('counts rows at the machine and remembers them', async () => {
-    const { page, button, settle, store } = await render();
-    [...page.querySelectorAll('nav a')]
-      .find((a) => a.textContent === 'Pletiem')!
-      .dispatchEvent(new Event('click'));
-    await settle();
+    const { page, button, settle, store } = await render('/projekt/pletiem');
     const counter = () => page.querySelector('#pletiem .dg')!.textContent!.replace(/\s/g, '');
     const start = counter();
     page.querySelector<HTMLButtonElement>('#pletiem .up')!.click();
@@ -109,8 +118,8 @@ describe('input screen', () => {
     expect(store.progress()[store.piece().id].rc).toBe(10);
   });
 
-  it('saves changes, starts a new project for another garment and reopens the old one', async () => {
-    const { page, button, type, settle, store } = await render();
+  it('saves changes and starts a new project for another garment', async () => {
+    const { button, type, settle, go, store } = await render();
     await type('over-len', '70');
     button('Čiapka').click();
     await settle();
@@ -118,13 +127,64 @@ describe('input screen', () => {
     expect(store.projects().length).toBe(1);
     expect(store.projects()[0][1].st.over['len']).toBe(70);
 
-    button('Uložiť').click();
-    await settle();
+    await go('/projekt/navod');
     expect(store.projects().length).toBe(2);
-    store.open(store.projects()[1][0]);
-    await settle();
-    expect(store.project().g).toBe('sveter');
-    expect(page.querySelectorAll('.pr li').length).toBe(2);
+    expect(store.status()).toBe('Uložené');
+  });
+
+  it('keeps the new project of another garment once it is worked on', async () => {
+    const { button, type, store } = await render();
+    button('Čiapka').click();
+    button('Šál').click();
+    expect(store.projects().length).toBe(1);
+    await type('y-name', 'Alpaka');
+    expect(store.projects().length).toBe(2);
+    expect(store.status()).toBe('Uložené');
+  });
+
+  it('asks for a new project in four steps and then lists it', async () => {
+    const { page, button, click, go, router, store } = await render('/');
+    expect(page.querySelectorAll('.cards .card').length).toBe(1);
+    await click(page.querySelector('.cards .new button')!);
+    expect(router.url).toBe('/novy/1');
+    await click(button('Čiapka'));
+    for (let step = 1; step < 4; step++) await click(button('Ďalej'));
+    expect(store.projects().length).toBe(1);
+    await click(button('Vytvoriť návod'));
+    expect(router.url).toBe('/projekt/navod');
+    await go('/');
+    expect(page.querySelectorAll('.cards .card').length).toBe(2);
+  });
+
+  it('does not keep a new project that was abandoned', async () => {
+    const { page, click, go, store } = await render('/');
+    await click(page.querySelector('.cards .new button')!);
+    await go('/');
+    expect(store.projects().length).toBe(1);
+  });
+
+  it('remembers the ticked steps of the instructions', async () => {
+    const { page, click, store } = await render('/projekt/navod');
+    await click(page.querySelector('#steps .tick')!);
+    expect(page.querySelector('#steps .st li')!.classList).toContain('done');
+    expect(store.progress()[store.piece().id].tick?.length).toBe(1);
+  });
+
+  it('deletes a project after a second press', async () => {
+    const { button, click, router, store } = await render('/projekt/navod');
+    await click(button('Vymazať projekt'));
+    expect(store.projects().length).toBe(1);
+    await click(button('Naozaj vymazať?'));
+    expect(router.url).toBe('/');
+    expect(store.projects().length).toBe(0);
+  });
+
+  it('switches the look and remembers it', async () => {
+    const { button, click } = await render('/profil');
+    await click(button('Tmavý'));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    await click(button('Ako zariadenie'));
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });
 
   it('moves projects and swatches through the export file', async () => {
@@ -154,7 +214,7 @@ describe('input screen', () => {
   });
 
   it('lets the import button open the file chooser', async () => {
-    const { page, button } = await render();
+    const { page, button } = await render('/profil');
     const input = page.querySelector<HTMLInputElement>('input[type=file]')!;
     let cancelled: boolean | undefined;
     /* registered on the document, so it runs after every listener on the way up */

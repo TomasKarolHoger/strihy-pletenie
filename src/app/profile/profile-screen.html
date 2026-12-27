@@ -1,0 +1,82 @@
+<header appPageBar heading="Profil"></header>
+<div class="page narrow">
+  <section class="box account">
+    <b class="avatar"><app-icon name="user" /></b>
+    <div>
+      <h2>Neprihlásený profil</h2>
+      <p>Projekty sú uložené len v tomto zariadení.</p>
+    </div>
+    <button type="button" class="btn big" disabled>Prihlásiť sa cez Google</button>
+    <p class="hint">Pripravujeme. Po prihlásení budú projekty na všetkých zariadeniach.</p>
+  </section>
+
+  <section>
+    <h2>Zálohy</h2>
+    <p class="hint">
+      Export uloží všetky projekty a vzorky do jedného súboru. Import ich z neho doplní, aj na inom
+      zariadení.
+    </p>
+    <div class="row">
+      <button type="button" class="btn" (click)="export()">
+        <app-icon name="save" />Exportovať všetko
+      </button>
+      <button type="button" class="btn" (click)="file.click()">Importovať</button>
+      <input #file type="file" accept=".json,application/json" hidden (change)="import(file)" />
+    </div>
+    <p class="hint">
+      {{
+        persisted()
+          ? 'Prehliadač projekty sám nevymaže.'
+          : 'Prehliadač môže pri nedostatku miesta uložené údaje vymazať, preto si občas urobte export.'
+      }}
+    </p>
+  </section>
+
+  <section>
+    <h2>Vzhľad</h2>
+    <div
+      appSegment
+      aria-label="Vzhľad"
+      [items]="themes"
+      [value]="prefs.theme()"
+      (pick)="setTheme($event)"
+    ></div>
+  </section>
+
+  <section>
+    <h2>Pletenie</h2>
+    <p class="hint">Zvuk a vibrácie upozornia, že v ďalšom riadku treba niečo urobiť.</p>
+    <label class="chk">
+      <input
+        #sound
+        type="checkbox"
+        [checked]="prefs.sound()"
+        (change)="prefs.sound.set(sound.checked)"
+      />
+      Zvuk
+    </label>
+    <label class="chk">
+      <input
+        #buzz
+        type="checkbox"
+        [checked]="prefs.vibration()"
+        (change)="prefs.vibration.set(buzz.checked)"
+      />
+      Vibrácie (len na telefóne)
+    </label>
+    <label class="chk">
+      <input
+        #awake
+        type="checkbox"
+        [checked]="prefs.awake()"
+        (change)="prefs.awake.set(awake.checked)"
+      />
+      Displej počas pletenia nezhasína
+    </label>
+  </section>
+
+  <section class="links">
+    <a class="btn" routerLink="/vzorky">Uložené vzorky</a>
+    <a class="btn" routerLink="/pomoc">Pomoc a o aplikácii</a>
+  </section>
+</div>

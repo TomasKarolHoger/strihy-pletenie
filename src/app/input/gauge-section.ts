@@ -6,7 +6,6 @@ import { inputValue, parseNumber } from '../store/text';
 import { Workspace } from '../store/workspace';
 import { AppValue } from '../ui/app-value';
 import { Segment } from '../ui/segment';
-import { openOnStart } from './section-open';
 
 type GaugeKey = Exclude<keyof SwatchGauge, 'mode' | 'rib'>;
 type GaugeField = readonly [key: GaugeKey, label: string, unit?: string];
@@ -42,12 +41,11 @@ export const HOW_TO_COUNT: Record<string, string> = {
 @Component({
   selector: 'details[appGaugeSection]',
   imports: [AppValue, Segment],
-  host: { class: 's', '[attr.open]': 'open' },
+  host: { class: 's' },
   templateUrl: './gauge-section.html',
 })
 export class GaugeSection {
   readonly store = inject(Workspace);
-  readonly open = openOnStart(true);
   readonly machines: Choice[] = [
     ['sk280', 'SK280'],
     ['sk155', 'SK155'],

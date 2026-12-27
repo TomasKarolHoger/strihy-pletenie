@@ -1,0 +1,69 @@
+<div class="page home">
+  <header class="home-head">
+    <h1>Moje projekty</h1>
+    <input
+      #query
+      class="txt search"
+      type="search"
+      placeholder="Hľadať projekt"
+      aria-label="Hľadať projekt"
+      [value]="search()"
+      (input)="search.set(query.value)"
+    />
+    <span class="home-icons">
+      <a class="icb" routerLink="/pomoc" aria-label="Pomoc"><app-icon name="help" /></a>
+      <a class="icb" routerLink="/profil" aria-label="Profil"><app-icon name="user" /></a>
+    </span>
+  </header>
+
+  @if (hero(); as h) {
+    @if (!search()) {
+      <section class="hero" aria-label="Pokračovať">
+        <div class="hero-pic" [innerHTML]="h.drawing"></div>
+        <div class="hero-text">
+          <span>{{ h.started ? 'Naposledy ste plietli' : 'Naposledy upravený' }}</span>
+          <h2>{{ h.name }}</h2>
+          <p>{{ h.where }}</p>
+        </div>
+        <button
+          type="button"
+          class="btn pri big"
+          (click)="open(h.id, h.started ? 'pletiem' : 'navod')"
+        >
+          {{ h.started ? 'Pokračovať v pletení' : 'Otvoriť projekt' }}
+        </button>
+      </section>
+    }
+  } @else {
+    <p class="hint">Zatiaľ nemáte žiadny projekt.</p>
+  }
+
+  <ul class="cards">
+    @for (c of cards(); track c.id) {
+      <li>
+        <button type="button" class="card" (click)="open(c.id)">
+          <span class="card-pic"><app-icon [name]="c.icon" /></span>
+          <span class="card-text">
+            <b>{{ c.name }}</b>
+            <small>{{ c.facts }}</small>
+            <span
+              class="meter"
+              role="progressbar"
+              aria-label="Upletené"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="(c.part * 100).toFixed(0)"
+              ><i [style.width.%]="c.part * 100"></i
+            ></span>
+          </span>
+        </button>
+      </li>
+    }
+    <li class="new">
+      <button type="button" (click)="create()"><app-icon name="plus" /> Nový projekt</button>
+    </li>
+  </ul>
+  @if (search() && !cards().length) {
+    <p class="hint">Taký projekt tu nie je.</p>
+  }
+</div>

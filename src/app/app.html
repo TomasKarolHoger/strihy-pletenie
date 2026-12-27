@@ -1,84 +1,34 @@
-<header>
-  <h1>Strihy pre pletací stroj</h1>
-  <div class="acts">
-    <button type="button" class="main" (click)="store.save()">Uložiť</button>
-    <button type="button" (click)="projects.open()">Projekty</button>
-    <button type="button" (click)="print()">Vytlačiť</button>
-    <button type="button" [disabled]="!store.canUndo()" (click)="store.undo()">Späť</button>
-  </div>
-  <div class="name">
-    <input
-      #name
-      maxlength="80"
-      autocomplete="off"
-      aria-label="Názov projektu"
-      [placeholder]="store.autoName()"
-      [appValue]="store.name()"
-      (input)="store.rename(name.value)"
-    />
-    <span role="status">{{ store.status() }}</span>
-  </div>
-</header>
-<nav aria-label="Zobrazenie">
-  <a class="nar" [attr.aria-current]="view() === 'zadanie'" (click)="view.set('zadanie')"
-    >Zadanie</a
-  >
-  <a [attr.aria-current]="view() === 'navod'" (click)="view.set('navod')">Návod</a>
-  <a [attr.aria-current]="view() === 'pletiem'" (click)="view.set('pletiem')">Pletiem</a>
-</nav>
-
-<div class="cols" [hidden]="view() === 'pletiem'">
-  <section appInputScreen id="zadanie" aria-label="Zadanie"></section>
-  <section appInstructions id="navod" aria-label="Návod"></section>
+<div class="shell" [attr.data-layout]="layout()">
+  <aside class="side">
+    <p class="brand">
+      @if (layout() === 'rail') {
+        <app-icon name="needle" />
+      } @else {
+        Strihy pre pletací stroj
+      }
+    </p>
+    <nav aria-label="Hlavná ponuka">
+      <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">
+        <app-icon name="all-application" /><span>Projekty</span>
+      </a>
+      <a routerLink="/vzorky" routerLinkActive="on">
+        <app-icon name="grid-nine" /><span>Vzorky</span>
+      </a>
+      <a routerLink="/pomoc" routerLinkActive="on"><app-icon name="help" /><span>Pomoc</span></a>
+    </nav>
+    <button type="button" class="side-theme" (click)="prefs.toggleTheme()">
+      <app-icon [name]="prefs.isDark() ? 'sun-one' : 'moon'" />
+      <span>{{ prefs.isDark() ? 'Svetlý režim' : 'Tmavý režim' }}</span>
+    </button>
+    <a class="side-profile" routerLink="/profil" routerLinkActive="on">
+      <b><app-icon name="user" /></b>
+      <span>Profil<small>Zálohy a nastavenia</small></span>
+    </a>
+  </aside>
+  <main>
+    <router-outlet />
+  </main>
 </div>
-
-@if (view() === 'pletiem') {
-  <section appKnitting id="pletiem" aria-label="Počítadlo riadkov"></section>
-}
-
-<app-projects #projects />
-
-<footer>
-  <div>
-    <h2>Ako sa to počíta</h2>
-    <p>
-      Šírka v cm krát očká na 1 cm dá počet očiek, výška v cm krát riadky na 1 cm dá počet riadkov.
-      Počet očiek zaokrúhľujem na párny, aby bol diel súmerný okolo stredu lôžka. Zošívané diely
-      majú na každom kraji 1 očko navyše na šev. Ak je na diele viac vzorov, každé pásmo počítam z
-      hustoty jeho vlastnej vzorky. Hlavica vsadeného rukáva má tvar zvona podľa návodov
-      <a href="https://knitty.com/ISSUEwinter05/FEATwin05TBP.html">Knitty</a> a
-      <a href="https://kcguild.org.uk/learn/design/fitted-sleeve-head/"
-        >Knitting &amp; Crochet Guild</a
-      >: horná polovica je zrkadlom dolnej a okraj je dlhý ako prieramok.
-    </p>
-  </div>
-  <div>
-    <h2>Odkiaľ sú miery</h2>
-    <p>
-      Hrudník, pás a boky sú stredy rozpätí z tabuliek predajcov
-      <a href="https://www.witt-weiden.de/content/masstabellendamen">Witt</a> (dámske),
-      <a href="https://www.awg-mode.de/herren/groessentabelle-herren">AWG</a> (pánske) a
-      <a href="https://www.soliver.sk/napoveda-k-velkostiam/tabulka-velkosti-junior/">s.Oliver</a>
-      (detské). Chrbát, rukáv a prieramok vychádzajú z tabuliek
-      <a href="https://www.craftyarncouncil.com/standards/body-sizing">Craft Yarn Council</a>.
-      Stehno, koleno a členok dospelých sú podľa pomerov z projektu
-      <a
-        href="https://github.com/freesewing/freesewing/blob/develop/packages/models/src/neckstimate.mjs"
-        >FreeSewing</a
-      >, dĺžka nohy detí podľa tabuľky
-      <a href="https://www.sport-conrad.com/en/isbjoern-size-chart-kids/">Isbjörn</a>. Lakeť,
-      zápästie, výstrih, výška sedu, prsty, obvod chodidla a miery kapucne, plaviek a klobúkov sú
-      odhad.
-    </p>
-  </div>
-  <div>
-    <h2>Skôr než začnete</h2>
-    <p>
-      Je to demoverzia. Pri prvom projekte porovnajte rozmery na nákrese so svetrom, ktorý vám sedí.
-      Vzorku merajte až po vypraní a odležaní, v strede, nie pri okrajoch.
-    </p>
-  </div>
-</footer>
 @if (store.toast()) {
   <div id="toast" role="status">{{ store.toast() }}</div>
 }
