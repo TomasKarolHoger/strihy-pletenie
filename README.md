@@ -1,4 +1,4 @@
-# Strihy pre pletací stroj
+# KnitDraft
 
 Knitting pattern calculator for the Silver Reed SK155 and SK280 knitting machines.
 Live at https://tomaskarolhoger.github.io/strihy-pletenie/
