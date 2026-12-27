@@ -21,11 +21,9 @@ import type { Group, MachineId, Project, SwatchGauge, ZoneSetting } from '../pat
 import { exampleDocs, exportText, importDocs, newId, readDocs, writeDocs } from './docs';
 import type { Doc, Docs, Progress, ProjectDoc, SwatchData, SwatchDoc } from './docs';
 import { effective } from './effective';
+import { STORAGE_KEY } from './storage-keys';
 import { low1, round2 } from './text';
 import { GARMENTS } from './choices';
-
-/* The preview keeps its own data, so it cannot damage what the original tool saved. */
-export const STORAGE_KEY = 'strihy-pletenie-next';
 
 export interface Swatch {
   id: string;
