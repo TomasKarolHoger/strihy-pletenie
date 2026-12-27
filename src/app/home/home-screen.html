@@ -74,7 +74,7 @@
         {{ p.started ? 'Pokračovať v pletení' : 'Začať pliesť' }}
       </button>
     </header>
-    <div class="preview-pic" [innerHTML]="p.drawing"></div>
+    <div #picture class="preview-pic" [innerHTML]="p.drawing"></div>
     <dl class="preview-facts">
       @for (f of p.facts; track f[1]) {
         <div>
