@@ -1,18 +1,16 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, effect, inject, signal } from '@angular/core';
-import { InputScreen } from './input/input-screen';
-import { InstructionsScreen } from './instructions/instructions-screen';
-import { KnittingScreen } from './knitting/knitting-screen';
-import { paper, printPaper } from './instructions/paper';
-import { ProjectsDialog } from './projects/projects-dialog';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { Prefs } from './store/prefs';
 import { Workspace } from './store/workspace';
-import { AppValue } from './ui/app-value';
+import { Icon } from './ui/icon';
 
-/* on a phone the input and the instructions are separate views */
-type View = 'zadanie' | 'navod' | 'pletiem';
+export const APP_NAME = 'Strihy pre pletací stroj';
 
 @Component({
-  imports: [AppValue, InputScreen, InstructionsScreen, KnittingScreen, ProjectsDialog],
+  imports: [Icon, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   templateUrl: './app.html',
   host: {
@@ -22,21 +20,41 @@ type View = 'zadanie' | 'navod' | 'pletiem';
 })
 export class App {
   readonly store = inject(Workspace);
-  readonly view = signal<View>('zadanie');
-
+  readonly prefs = inject(Prefs);
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
+  private readonly url = signal('/');
 
-  print() {
-    const store = this.store;
-    printPaper(this.document, paper(store.title(), store.project(), store.result()));
+  /** A project has a narrow side bar, knitting and the guide have none. */
+  readonly layout = computed(() => {
+    const url = this.url();
+    if (url.startsWith('/projekt/pletiem') || url.startsWith('/novy')) return 'focus';
+    return url.startsWith('/projekt') ? 'rail' : 'full';
+  });
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe((e) => {
+        const before = this.url();
+        this.url.set(e.urlAfterRedirects);
+        /* a new project made from a saved one is kept once its screen is left */
+        const choosing = e.urlAfterRedirects === '/projekt/zadanie/vyrobok';
+        if (before.startsWith('/projekt') && !choosing) this.store.flush();
+      });
+    effect(() => {
+      const url = this.url();
+      const screen = url.startsWith('/projekt')
+        ? this.store.title()
+        : ((this.router.routerState.snapshot.root.firstChild?.data['name'] as string) ?? '');
+      this.document.title = screen ? `${screen}, ${APP_NAME}` : APP_NAME;
+    });
   }
 
   saveWhenHidden() {
     if (this.document.hidden) this.store.flush();
-  }
-
-  constructor() {
-    const document = this.document;
-    effect(() => document.body.setAttribute('data-view', this.view()));
   }
 }

@@ -45,6 +45,8 @@ interface Saved {
   name: string;
   sample: boolean;
   dirty: boolean;
+  /** A new project whose guide was not finished yet. */
+  draft?: boolean;
   project: Project;
   piece: string;
   progress: Record<string, Progress>;
@@ -166,7 +168,11 @@ export class Workspace {
   /** True while the example is shown untouched. */
   readonly sample = signal(this.initial.state.sample);
   private readonly docs = signal<Docs>(this.initial.docs);
-  private dirty = this.initial.state.dirty;
+  private readonly dirty = signal(this.initial.state.dirty);
+  private draft = !!this.initial.state.draft;
+  /* another garment was chosen for a saved project and that one is not saved yet */
+  private unsavedSplit = false;
+  private persisted = false;
   private asked = false;
   private saveTimer?: ReturnType<typeof setTimeout>;
   private readonly failed = signal(false);
@@ -203,9 +209,8 @@ export class Workspace {
   /** One line about whether the project is saved. */
   readonly status = computed(() => {
     if (this.failed()) return 'Tento prehliadač neumožňuje ukladanie';
-    if (this.id()) return 'Uložené v tomto prehliadači';
-    if (this.sample()) return 'Ukážkové hodnoty, prepíšte ich podľa svojej vzorky.';
-    return 'Neuložené zmeny';
+    if (this.dirty()) return this.id() ? 'Ukladá sa…' : 'Neuložené';
+    return this.id() ? 'Uložené' : 'Neuložené';
   });
 
   constructor() {
@@ -219,12 +224,17 @@ export class Workspace {
         progress: this.progress(),
       };
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, dirty: this.dirty }));
+        const state = { ...saved, dirty: this.dirty(), draft: this.draft };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {
         /* storage is full or blocked, the project stays open */
       }
     });
-    if (this.dirty) this.saveSoon();
+    /* changes that were not written before the page was closed */
+    if (this.dirty() && !this.draft) {
+      if (this.id()) this.saveSoon();
+      else this.save(true);
+    }
   }
 
   private normalized(st: Project) {
@@ -237,12 +247,22 @@ export class Workspace {
   }
 
   setProgress(piece: string, progress: Progress) {
-    this.progress.update((all) => ({ ...all, [piece]: progress }));
+    this.progress.update((all) => ({ ...all, [piece]: { ...all[piece], ...progress } }));
     /* the first counted row saves the project, so the place in it is not lost */
     if (!this.id() && !this.asked) {
       this.asked = true;
       this.save(true);
     } else this.saveSoon(1500);
+  }
+
+  /** Ticks or unticks one step of the instructions. */
+  toggleTick(piece: string, step: string) {
+    this.progress.update((all) => {
+      const tick = all[piece]?.tick ?? [];
+      const next = tick.includes(step) ? tick.filter((x) => x !== step) : [...tick, step];
+      return { ...all, [piece]: { ...all[piece], tick: next } };
+    });
+    this.saveSoon();
   }
 
   /* reads the storage again first, so another open tab does not lose its projects */
@@ -269,28 +289,40 @@ export class Workspace {
     };
     this.updateDocs((docs) => docs.set(id, doc));
     this.id.set(id);
-    this.dirty = false;
+    this.dirty.set(false);
+    this.draft = false;
+    this.unsavedSplit = false;
     this.sample.set(false);
+    this.persist();
     if (!quiet) this.notify(`Projekt „${doc.name}“ je uložený. Ďalšie zmeny sa ukladajú samy.`);
   }
 
   private saveSoon(ms = 1200) {
-    this.dirty = true;
+    this.dirty.set(true);
     if (!this.id()) return;
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.save(true), ms);
   }
 
+  /* asks the browser not to delete the projects when the device runs out of space */
+  private persist() {
+    if (this.persisted) return;
+    this.persisted = true;
+    void navigator.storage?.persist?.().catch(() => false);
+  }
+
   /** Writes pending changes now, for example before the page is closed. */
   flush() {
-    if (this.id() && this.dirty) this.save(true);
+    if ((this.id() && this.dirty()) || this.unsavedSplit) this.save(true);
   }
 
   private show(state: Saved) {
     clearTimeout(this.saveTimer);
     this.history.set([]);
     this.lastTag = '';
-    this.dirty = false;
+    this.dirty.set(false);
+    this.draft = !!state.draft;
+    this.unsavedSplit = false;
     this.asked = false;
     this.id.set(state.id);
     this.name.set(state.name);
@@ -315,8 +347,7 @@ export class Workspace {
     const { mach, two155, gaUser, gaEst, ga, yarn, col, pg } = structuredClone(old);
     Object.assign(next, { mach, two155, gaUser, gaEst, ga, yarn, col, pg });
     next.opt.pat = old.opt.pat;
-    this.show({ ...blank(), sample: false, project: next });
-    this.notify('Nový projekt so zachovaným strojom, vzorkou a priadzou.');
+    this.show({ ...blank(), sample: false, draft: true, project: next });
   }
 
   saveCopy() {
@@ -330,12 +361,13 @@ export class Workspace {
   }
 
   remove(id: string) {
-    if (id === this.id()) {
-      clearTimeout(this.saveTimer);
-      this.id.set(null);
-      this.dirty = false;
-    }
+    const current = id === this.id();
+    if (current) clearTimeout(this.saveTimer);
     this.updateDocs((docs) => docs.delete(id));
+    if (current) {
+      const latest = this.projects()[0];
+      this.show(latest ? fromDoc(...latest) : blank());
+    }
   }
 
   /** The export file with every saved project and swatch. */
@@ -370,6 +402,7 @@ export class Workspace {
     this.name.set('');
     this.progress.set({});
     this.asked = false;
+    this.unsavedSplit = true;
     this.notify(`Začali ste nový projekt. Ten predošlý („${old}“) nájdete v Projektoch.`);
   }
 
@@ -387,11 +420,14 @@ export class Workspace {
     }
     this.lastTag = tag;
     this.lastTime = now;
+    const garment = this.project().g;
     const next = structuredClone(this.project());
     mutate(next);
     this.project.set(this.normalized(next));
     this.sample.set(false);
     this.saveSoon();
+    /* work on a new project made from a saved one has started, so it is kept */
+    if (this.unsavedSplit && next.g === garment) this.save(true);
   }
 
   undo() {

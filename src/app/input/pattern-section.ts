@@ -20,7 +20,6 @@ import { AppValue } from '../ui/app-value';
 import { Segment } from '../ui/segment';
 import { HOW_TO_COUNT } from './gauge-section';
 import { PatternSelect, Stripes, isOwnStripes } from './pattern-select';
-import { openOnStart } from './section-open';
 
 const zonesRaw = (st: Project, part: string) => st.zo[part] || [{ p: '' } as ZoneSetting];
 
@@ -53,12 +52,11 @@ export function partText(st: Project, part: PartDef) {
 @Component({
   selector: 'details[appPatternSection]',
   imports: [AppValue, PatternSelect, Segment, Stripes],
-  host: { class: 's', '[attr.open]': 'open' },
+  host: { class: 's' },
   templateUrl: './pattern-section.html',
 })
 export class PatternSection {
   readonly store = inject(Workspace);
-  readonly open = openOnStart(false);
   readonly value = inputValue;
   readonly own = isOwnStripes;
   readonly keepChoices: Choice[] = [

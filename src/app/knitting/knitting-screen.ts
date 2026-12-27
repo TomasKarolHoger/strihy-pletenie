@@ -9,11 +9,15 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { rc3 } from '../pattern';
 import { pic } from '../instructions/drawing';
+import { Prefs } from '../store/prefs';
 import { parseNumber } from '../store/text';
 import { Workspace } from '../store/workspace';
 import type { Progress } from '../store/docs';
+import { Icon } from '../ui/icon';
+import { Menu } from '../ui/menu';
 import { advice, back, forward, hasWork, leap, position, unit } from './counter';
 import type { Leap } from './counter';
 
@@ -21,12 +25,19 @@ const ZOOM = 1.15;
 
 /** The row counter used while knitting. */
 @Component({
-  selector: 'section[appKnitting]',
-  host: { '(document:keydown)': 'key($event)', '(document:visibilitychange)': 'keepAwake()' },
+  selector: 'app-knitting',
+  imports: [Icon, Menu, RouterLink],
+  host: {
+    id: 'pletiem',
+    '(document:keydown)': 'key($event)',
+    '(document:visibilitychange)': 'keepAwake()',
+  },
   templateUrl: './knitting-screen.html',
 })
 export class KnittingScreen {
   readonly store = inject(Workspace);
+  readonly prefs = inject(Prefs);
+  private readonly setting = viewChild.required<ElementRef<HTMLDetailsElement>>('setting');
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('picture');
   private readonly size = signal({ w: 0, h: 0 });
   private readonly jumped = signal<Leap | null>(null);
@@ -76,7 +87,6 @@ export class KnittingScreen {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.keepAwake();
-      this.scrollToCounter();
       if (typeof ResizeObserver === 'undefined') return;
       const element = this.box().nativeElement;
       const observer = new ResizeObserver(() =>
@@ -92,14 +102,9 @@ export class KnittingScreen {
     });
   }
 
-  private scrollToCounter() {
-    const header = document.querySelector('header')?.offsetHeight ?? 0;
-    globalThis.scrollTo?.({ top: header });
-  }
-
   /* the screen stays on while knitting, if the browser allows it */
   async keepAwake() {
-    if (document.hidden || this.lock) return;
+    if (document.hidden || this.lock || !this.prefs.awake()) return;
     try {
       this.lock = (await navigator.wakeLock?.request('screen')) ?? null;
       this.lock?.addEventListener('release', () => (this.lock = null));
@@ -186,7 +191,7 @@ export class KnittingScreen {
     const change = forward(q);
     this.go(change);
     /* a short buzz when the next row needs work */
-    if (q.rc < q.s.rc1 && hasWork(q.s, q.rc + 1)) navigator.vibrate?.(70);
+    if (q.rc < q.s.rc1 && hasWork(q.s, q.rc + 1)) this.prefs.signalWork();
   }
 
   down() {
@@ -217,15 +222,22 @@ export class KnittingScreen {
     this.go({ rc: Math.round(x), done: false });
   }
 
+  openSetting() {
+    const details = this.setting().nativeElement;
+    details.open = true;
+    /* after the menu has closed */
+    setTimeout(() => details.querySelector('input')?.focus());
+  }
+
   restart() {
-    this.go({ i: 0, rc: this.store.piece().secs[0].rc0, op: 1, kus: 1, done: false });
+    this.go({ i: 0, rc: this.store.piece().secs[0].rc0, op: 1, kus: 1, done: false, tick: [] });
   }
 
   /* space and arrows count rows on a computer */
   key(event: KeyboardEvent) {
     const target = event.target as HTMLElement;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (target.closest?.('input,select,textarea,summary')) return;
+    if (target.closest?.('input,select,textarea,summary,.menu')) return;
     const onButton = target.closest?.('button,a');
     const space = !onButton && (event.key === ' ' || event.key === 'Enter');
     if (['ArrowRight', 'ArrowUp', 'PageDown'].includes(event.key) || space) {

@@ -4,17 +4,15 @@ import { effective } from '../store/effective';
 import { Workspace } from '../store/workspace';
 import { Segment } from '../ui/segment';
 import { CUT_CONTROLS, cutContext } from './cut-controls';
-import { openOnStart } from './section-open';
 
 @Component({
   selector: 'details[appCutSection]',
   imports: [Segment],
-  host: { class: 's', '[attr.open]': 'open' },
+  host: { class: 's' },
   templateUrl: './cut-section.html',
 })
 export class CutSection {
   readonly store = inject(Workspace);
-  readonly open = openOnStart(false);
 
   readonly view = computed(() => {
     const st = this.store.project();

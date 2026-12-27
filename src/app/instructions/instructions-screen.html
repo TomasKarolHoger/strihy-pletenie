@@ -77,10 +77,19 @@
           @if (sec.steps.length) {
             <ol class="st">
               @for (e of sec.steps; track $index; let k = $index) {
+                @let key = i + ':' + e.a + '-' + e.b + ':' + k;
                 <li
                   [class]="e.plain ? 'plain' : e.end ? 'end' : e.swap ? 'swap' : ''"
+                  [class.done]="ticked(key)"
                   [attr.data-k]="k"
                 >
+                  <input
+                    type="checkbox"
+                    class="tick"
+                    [attr.aria-label]="'Hotovo: stav ' + rc3(e.a)"
+                    [checked]="ticked(key)"
+                    (change)="tick(key)"
+                  />
                   <span class="rng">
                     <span class="rc" [class.lt]="e.plain">{{ rc3(e.a) }}</span>
                     @if (e.b !== e.a) {

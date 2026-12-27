@@ -30,6 +30,7 @@ export class InstructionsScreen {
   readonly store = inject(Workspace);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('picture');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly width = signal(0);
   private readonly height = signal(0);
 
@@ -43,8 +44,9 @@ export class InstructionsScreen {
     if (!w) return null;
     const source = { st: this.store.project(), res: this.store.result() };
     const piece = this.store.piece();
-    const wide = globalThis.matchMedia?.('(min-width:1360px)').matches;
-    const hmax = wide
+    /* beside the written steps the drawing may use the height of the screen */
+    const beside = w < this.host.clientWidth - 100;
+    const hmax = beside
       ? Math.max(300, Math.min(520, (this.height() - 340) / ZOOM))
       : w < 520
         ? 330
@@ -111,6 +113,14 @@ export class InstructionsScreen {
 
   show(id: string) {
     this.store.showPiece(id);
+  }
+
+  ticked(step: string) {
+    return !!this.store.progress()[this.store.piece().id]?.tick?.includes(step);
+  }
+
+  tick(step: string) {
+    this.store.toggleTick(this.store.piece().id, step);
   }
 
   /* arrow keys move between the pieces */

@@ -1,0 +1,55 @@
+<div class="project" [attr.data-tab]="tab()" [class.one-part]="only()">
+  <header class="bar project-bar">
+    <a class="icb" [routerLink]="back()" aria-label="Späť na predošlú obrazovku"
+      ><app-icon name="arrow-left"
+    /></a>
+    <div class="bar-title">
+      <h1 class="part-name" [hidden]="!partName()">{{ partName() }}</h1>
+      <input
+        #name
+        class="project-name"
+        maxlength="80"
+        autocomplete="off"
+        aria-label="Názov projektu"
+        [hidden]="!!partName()"
+        [placeholder]="store.autoName()"
+        [appValue]="store.name()"
+        (input)="store.rename(name.value)"
+      />
+      <span role="status">{{ store.status() }}</span>
+    </div>
+    <button type="button" class="btn undo" [disabled]="!store.canUndo()" (click)="store.undo()">
+      <app-icon name="undo" /><span>Späť</span>
+    </button>
+    <button type="button" class="btn wide-only" (click)="print()">Vytlačiť</button>
+    <app-menu label="Možnosti projektu">
+      <button type="button" (click)="rename()">Premenovať</button>
+      <button type="button" (click)="copy()">Uložiť ako kópiu</button>
+      <button type="button" (click)="print()">Vytlačiť</button>
+      <button
+        type="button"
+        class="danger"
+        [attr.data-keep]="doomed() ? null : ''"
+        (click)="remove()"
+      >
+        {{ doomed() ? 'Naozaj vymazať?' : 'Vymazať projekt' }}
+      </button>
+    </app-menu>
+    <a class="btn pri wide-only" routerLink="/projekt/pletiem">Začať pliesť</a>
+  </header>
+
+  <div class="columns">
+    <section appInputScreen id="zadanie" aria-label="Zadanie" [only]="only()"></section>
+    <section appInstructions id="navod" aria-label="Návod"></section>
+  </div>
+
+  <nav class="tabs" aria-label="Časti projektu">
+    <a routerLink="/projekt/zadanie" [attr.aria-current]="tab() === 'zadanie' ? 'page' : null">
+      <app-icon name="equalizer" />Zadanie
+    </a>
+    <a routerLink="/projekt/navod" [attr.aria-current]="tab() === 'navod' ? 'page' : null">
+      <app-icon name="notes" />Návod
+    </a>
+    <a routerLink="/projekt/pletiem"><app-icon name="play" />Pletiem</a>
+  </nav>
+</div>
