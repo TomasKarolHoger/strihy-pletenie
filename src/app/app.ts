@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { FeedbackLayer } from './feedback/feedback-layer';
+import { Installable } from './store/installable';
 import { Prefs } from './store/prefs';
 import { Workspace } from './store/workspace';
 import { Icon } from './ui/icon';
@@ -22,6 +23,7 @@ export const APP_NAME = 'KnitDraft';
 export class App {
   readonly store = inject(Workspace);
   readonly prefs = inject(Prefs);
+  readonly installable = inject(Installable);
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly url = signal('/');
@@ -59,5 +61,11 @@ export class App {
 
   saveWhenHidden() {
     if (this.document.hidden) this.store.flush();
+    else this.installable.check();
+  }
+
+  update() {
+    this.store.flush();
+    this.installable.reload();
   }
 }

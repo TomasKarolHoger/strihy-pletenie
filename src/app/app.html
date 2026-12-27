@@ -29,6 +29,12 @@
     <router-outlet />
   </main>
 </div>
+@if (installable.newVersion() && layout() !== 'focus') {
+  <div id="update" role="status">
+    Je nová verzia appky.
+    <button type="button" class="btn pri" (click)="update()">Obnoviť</button>
+  </div>
+}
 @if (store.toast()) {
   <div id="toast" role="status">
     {{ store.toast() }}

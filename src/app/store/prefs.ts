@@ -57,6 +57,11 @@ export class Prefs {
       if (this.theme() === 'auto') root.removeAttribute('data-theme');
       else root.setAttribute('data-theme', this.theme());
     });
+    /* the bar of the phone and of the installed window has the colour of the side menu */
+    effect(() => {
+      const bar = this.document.querySelector('meta[name="theme-color"]');
+      bar?.setAttribute('content', this.isDark() ? '#17161f' : '#f9f8fc');
+    });
     effect(() => this.document.documentElement.setAttribute('data-text', this.text()));
     effect(() => {
       const saved: Saved = {
