@@ -311,9 +311,12 @@ export class Workspace {
     void navigator.storage?.persist?.().catch(() => false);
   }
 
-  /** Writes pending changes now, for example before the page is closed. */
+  /**
+   * Writes pending changes now, for example before the page is closed. A new project
+   * that is still being set up is left alone.
+   */
   flush() {
-    if ((this.id() && this.dirty()) || this.unsavedSplit) this.save(true);
+    if ((this.dirty() && !this.draft) || this.unsavedSplit) this.save(true);
   }
 
   private show(state: Saved) {

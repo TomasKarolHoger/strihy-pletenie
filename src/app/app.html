@@ -1,9 +1,9 @@
 <div class="shell" [attr.data-layout]="layout()">
   <aside class="side">
-    <p class="brand">
+    <a class="brand" routerLink="/" aria-label="KnitDraft, na zoznam projektov">
       <app-icon name="clothes-turtleneck" />
       <span>KnitDraft</span>
-    </p>
+    </a>
     <nav aria-label="Hlavná ponuka">
       <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">
         <app-icon name="all-application" /><span>Projekty</span>

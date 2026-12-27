@@ -13,8 +13,6 @@ import { Workspace } from '../store/workspace';
 import { Icon } from '../ui/icon';
 
 const DAY = 86_400_000;
-/** Wide enough for the list and the preview side by side. */
-const WIDE = '(min-width:1100px)';
 /* text and needles of the preview drawing are this much bigger than drawn */
 const ZOOM = 1.2;
 
@@ -133,10 +131,9 @@ export class HomeScreen {
     };
   }
 
-  /** With room for the preview a click only chooses, else it opens the project. */
-  select(id: string) {
-    if (globalThis.matchMedia?.(WIDE).matches) this.chosen.set(id);
-    else this.open(id);
+  /** Puts a project in the preview, when the pointer or the focus is on it in the list. */
+  show(id: string) {
+    this.chosen.set(id);
   }
 
   open(id: string, screen: 'navod' | 'pletiem' = 'navod') {
