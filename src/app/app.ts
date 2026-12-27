@@ -7,7 +7,7 @@ import { Prefs } from './store/prefs';
 import { Workspace } from './store/workspace';
 import { Icon } from './ui/icon';
 
-export const APP_NAME = 'Strihy pre pletací stroj';
+export const APP_NAME = 'KnitDraft';
 
 @Component({
   imports: [Icon, RouterLink, RouterLinkActive, RouterOutlet],
