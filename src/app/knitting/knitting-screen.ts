@@ -22,6 +22,8 @@ import { advice, back, forward, hasWork, leap, position, unit } from './counter'
 import type { Leap } from './counter';
 
 const ZOOM = 1.15;
+/* room above the needle numbers */
+const TOP = 12;
 
 /** The row counter used while knitting. */
 @Component({
@@ -128,7 +130,7 @@ export class KnittingScreen {
     const drawing = pic(source, q.p, {
       id: 'k',
       w: width,
-      h: height,
+      h: height - TOP,
       knit: { i: q.i, rc: q.rc },
     });
     /* the frame is kept between rows, so the carriage can slide */
@@ -136,10 +138,11 @@ export class KnittingScreen {
       this.drawnSize = w + 'x' + h;
       box.innerHTML =
         `<svg class="pic" width="${w}" height="${h}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Rozpletený diel na ihlovom lôžku">` +
-        '<g id="kg"></g><g id="vozik">' +
-        '<rect x="-34" y="12" width="68" height="40" rx="7" class="vz"/>' +
-        '<rect x="-24" y="2" width="48" height="13" rx="6" class="vh"/>' +
-        '<circle cx="0" cy="32" r="9" class="vd"/><path d="M0 32V25" class="vp"/></g></svg>';
+        /* the carriage stays under the numbers of the needles */
+        `<g transform="translate(0 ${TOP})"><g id="kg"></g><g id="vozik">` +
+        '<rect x="-34" y="24" width="68" height="32" rx="7" class="vz"/>' +
+        '<rect x="-22" y="20" width="44" height="8" rx="4" class="vh"/>' +
+        '<circle cx="0" cy="42" r="8.5" class="vd"/><path d="M0 42V35.5" class="vp"/></g></g></svg>';
     }
     box.querySelector('#kg')!.innerHTML = drawing.body;
     /* a smaller carriage on a phone, so it does not cover the needles */
@@ -147,7 +150,7 @@ export class KnittingScreen {
     const beside = right ? drawing.X(drawing.nw.r) + 42 * m : drawing.X(drawing.nw.l) - 42 * m;
     const x = Math.round(Math.min(width - 36 * m, Math.max(36 * m, beside)));
     box.querySelector<SVGGElement>('#vozik')!.style.transform =
-      `translate(${x}px,${m < 1 ? 14 : 0}px) scale(${m})`;
+      `translate(${x}px,${m < 1 ? 10 : 0}px) scale(${m})`;
   }
 
   show(id: string) {
