@@ -561,16 +561,19 @@ export function pic(source: Source, p: Piece, o: PicOptions) {
   }
   const xl = XN(nw.l),
     xr = XN(nw.r),
+    /* a few needles have their numbers beside them, not above */
+    few = xr - xl < 34,
+    tl = few ? xl - 20 : xl,
+    tr = few ? xr + 20 : xr,
     tick = [10, 20, 50].find((t) => t * sx > 30) || 100;
   for (let t = Math.ceil(vis[0] / tick) * tick; t <= vis[1]; t += tick) {
     const x = XN(t);
-    if (x < 12 || x > W - 12 || Math.abs(x - xl) < 24 || Math.abs(x - xr) < 24) continue;
+    if (x < 12 || x > W - 12 || Math.abs(x - tl) < 24 || Math.abs(x - tr) < 24) continue;
     svg.push(`<text x="${f1(x)}" y="15" text-anchor="middle" class="mt">${Math.abs(t)}</text>`);
   }
   if (Number.isInteger(nw.l) && nw.r - nw.l > 0) {
-    const one = xr - xl < 34;
     svg.push(
-      `<text x="${f1(one ? xl - 6 : xl + sx / 2)}" y="15" text-anchor="${one ? 'end' : 'middle'}" class="ew">${Math.abs(nw.l < 0 ? nw.l : nw.l + 1)}</text><text x="${f1(one ? xr + 6 : xr - sx / 2)}" y="15" text-anchor="${one ? 'start' : 'middle'}" class="ew">${Math.abs(nw.r > 0 ? nw.r : nw.r - 1)}</text>`,
+      `<text x="${f1(few ? xl - 6 : xl + sx / 2)}" y="15" text-anchor="${few ? 'end' : 'middle'}" class="ew">${Math.abs(nw.l < 0 ? nw.l : nw.l + 1)}</text><text x="${f1(few ? xr + 6 : xr - sx / 2)}" y="15" text-anchor="${few ? 'start' : 'middle'}" class="ew">${Math.abs(nw.r > 0 ? nw.r : nw.r - 1)}</text>`,
     );
   }
   if (!k) {

@@ -43,6 +43,7 @@ export class KnittingScreen {
   readonly setting = signal(false);
   private readonly counter = viewChild<ElementRef<HTMLInputElement>>('counter');
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('picture');
+  private readonly todo = viewChild.required<ElementRef<HTMLElement>>('todo');
   private readonly size = signal({ w: 0, h: 0 });
   private readonly jumped = signal<Leap | null>(null);
   private drawnSize = '';
@@ -100,6 +101,11 @@ export class KnittingScreen {
       destroyRef.onDestroy(() => observer.disconnect());
     });
     afterRenderEffect(() => this.draw());
+    /* what to do at a new row is read from its beginning */
+    afterRenderEffect(() => {
+      this.at();
+      this.todo().nativeElement.scrollTop = 0;
+    });
     destroyRef.onDestroy(() => {
       void this.lock?.release();
       this.lock = null;
