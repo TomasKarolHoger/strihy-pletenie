@@ -12,6 +12,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { rc3 } from '../pattern';
 import { pic } from '../instructions/drawing';
+import { pieceShare } from '../store/progress';
 import { Prefs } from '../store/prefs';
 import { parseNumber } from '../store/text';
 import { Workspace } from '../store/workspace';
@@ -72,7 +73,21 @@ export class KnittingScreen {
     else if (q.kus < p.qty) up = `Začať ${q.kus + 1}. kus`;
     return {
       ...q,
-      pieces: res.pieces.map((x) => ({ ...x, done: !!progress[x.id]?.done })),
+      pieces: res.pieces.map((x) => {
+        /* "Zadný diel" is only "Zadný" on a phone, so all the pieces fit */
+        const short = x.name.replace(/ diel$/, '');
+        const share = pieceShare(x, progress[x.id]);
+        const done = !!progress[x.id]?.done;
+        const label = `${x.name}, ${done ? 'hotový' : Math.round(share * 100) + ' %'}`;
+        return { ...x, short, rest: x.name.slice(short.length), share, done, label };
+      }),
+      sections: p.secs.map((x, j) => {
+        const rows = x.rc1 - x.rc0;
+        const now = j === i && !q.done;
+        const part = rows ? (op - 1 + (rc - x.rc0) / rows) / (x.rep || 1) : 0;
+        const share = q.done || j < i ? 1 : now ? part : 0;
+        return { title: x.title, rows: rows * (x.rep || 1), now, share };
+      }),
       digits: [...rc3(rc)],
       carriageRight: this.carriageRight(),
       up,
