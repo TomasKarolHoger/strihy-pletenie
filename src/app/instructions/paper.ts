@@ -1,9 +1,10 @@
-/* The printed pattern: an overview, then every piece with its drawing and instructions. */
-import { intro, rc3, ria, table } from '../pattern';
+/* The printed pattern: a page about the project, then every piece with its drawing and steps. */
+import { fmt, intro, rc3, ria, table } from '../pattern';
 import type { Piece, Project, Section, compute } from '../pattern';
-import { svgOf } from './drawing';
+import { shape, svgOf } from './drawing';
 import { facts, howTo, shownSteps, states, twin, usage } from './facts';
-import { overview } from './plain-text';
+import { cut, gauges, machine, measures, patterns, size, yarn } from './overview';
+import type { Row } from './overview';
 
 type Result = ReturnType<typeof compute>;
 
@@ -64,13 +65,73 @@ function article(st: Project, res: Result, p: Piece, index: number) {
   );
 }
 
-export function paper(title: string, st: Project, res: Result) {
-  const rows = overview(st, res)
-    .map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`)
+/* all the pieces in one row and in the same scale, in millimetres of the paper */
+const ROW = { w: 184, h: 40, gap: 6, most: 22 };
+
+function shapes(st: Project, res: Result) {
+  const all = res.pieces.map((p) => ({ p, ...shape({ st, res }, p) }));
+  const room = (ROW.w - ROW.gap * (all.length - 1)) / all.reduce((sum, s) => sum + s.w, 0);
+  const scale = Math.min(room, ROW.h / Math.max(...all.map((s) => s.h)), ROW.most / 10);
+  return all
+    .map(
+      ({ p, w, svg }) =>
+        `<figure><div style="width:${(w * scale).toFixed(1)}mm">${svg}</div>` +
+        `<figcaption>${esc(p.name)}${p.qty > 1 ? ` ${p.qty}×` : ''}</figcaption></figure>`,
+    )
     .join('');
+}
+
+const rows = (list: Row[]) =>
+  list.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+
+/* in two columns, read from the top down */
+function block(heading: string, list: Row[]) {
+  if (!list.length) return '';
+  const title = heading ? `<h3>${heading}</h3>` : '';
+  const half = Math.ceil(list.length / 2);
   return (
-    `<h1>${esc(title)}</h1><table class="ov">${rows}</table>` +
-    `<p>Číslo v rámčeku je stav počítadla riadkov. Keď ho počítadlo ukáže, urobte úpravu a pleťte ďalej. ${esc(usage(res))}</p>` +
+    `${title}<div class="ov2"><dl class="ov">${rows(list.slice(0, half))}</dl>` +
+    `<dl class="ov">${rows(list.slice(half))}</dl></div>`
+  );
+}
+
+function cover(title: string, st: Project, res: Result) {
+  const [[mainName, main], ...others] = gauges(res);
+  const metres = res.metres ? `, ${fmt(Math.round(res.metres / 10) * 10, 0)} m` : '';
+  const about: Row[] = [
+    ['Stroj', machine(st, res)],
+    ['Vzorka', main],
+    ['Priadza', yarn(st)],
+    ['Spotreba', res.grams ? `asi ${fmt(res.grams, 0)} g${metres}` : ''],
+    ['Hustota', String(st.yarn.tens || '')],
+    ['Veľkosť', size(st)],
+  ];
+  const sizes = measures(res).map(([name, value]): Row => [name, value + ' cm']);
+  return (
+    `<header><h1>${esc(title)}</h1><div class="shapes">${shapes(st, res)}</div>` +
+    block(
+      '',
+      about.filter(([, value]) => value),
+    ) +
+    block('Hustota ďalších vzorov', others) +
+    block('Miery výrobku', sizes) +
+    block('Strih', cut(st, res)) +
+    block('Vzory a lemy', patterns(st, res)) +
+    `<p class="hw">Hlavný vzor je ${esc(mainName.toLowerCase())}. ${res.grams ? 'Spotreba je na celý výrobok, vrátane 10 % rezervy.' : esc(usage(res))} ` +
+    `Číslo v rámčeku je stav počítadla riadkov. Keď ho počítadlo ukáže, urobte úpravu a pleťte ďalej.</p></header>`
+  );
+}
+
+/* the name of the project and the number of the page are at the bottom of every page */
+function footer(title: string) {
+  const text = [...title].map((c) => `\\${c.codePointAt(0)!.toString(16)} `).join('');
+  return `<style>@page{@bottom-left{content:"${text}"}@bottom-right{content:counter(page) " z " counter(pages)}}</style>`;
+}
+
+export function paper(title: string, st: Project, res: Result) {
+  return (
+    footer(title) +
+    cover(title, st, res) +
     res.pieces.map((p, i) => article(st, res, p, i)).join('') +
     `<article class="fn"><h2>Dokončenie</h2><ol>${res.fin.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></article>`
   );

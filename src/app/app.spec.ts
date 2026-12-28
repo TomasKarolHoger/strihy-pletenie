@@ -225,7 +225,10 @@ describe('input screen', () => {
     const { button, store } = await render();
     button('Vytlačiť').click();
     const sheet = document.getElementById('tlac')!;
-    expect(sheet.querySelectorAll('article').length).toBe(store.result().pieces.length + 1);
+    const pieces = store.result().pieces;
+    expect(sheet.querySelectorAll('header figure').length).toBe(pieces.length);
+    expect(sheet.querySelector('header')!.textContent).toContain('Celková dĺžka60 cm');
+    expect(sheet.querySelectorAll('article').length).toBe(pieces.length + 1);
     expect(print).toHaveBeenCalled();
     sheet.remove();
   });

@@ -615,3 +615,23 @@ export const svgOf = (source: Source, p: Piece, o: PicOptions, q = pic(source, p
   const z = o.z || 1;
   return `<svg class="pic" viewBox="0 0 ${q.W} ${q.H}" width="${Math.round(q.W * z)}" height="${Math.round(q.H * z)}" role="img" aria-label="Nákres: ${esc(p.name)}, šírka ${fmt(p.w)} cm, výška ${fmt(p.h)} cm">${q.body}</svg>`;
 };
+
+/** The bare shape of a piece with its size in centimetres. */
+export function shape(source: Source, p: Piece) {
+  const shapes = outline(source, p).parts.flatMap((part) =>
+    part.patches.map((patch) => [...patch.L, ...[...patch.R].reverse()]),
+  );
+  const points = shapes.flat();
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const [x0, x1, y1] = [Math.min(...xs), Math.max(...xs), Math.max(...ys)];
+  const w = x1 - x0;
+  const h = y1 - Math.min(...ys);
+  const polygons = shapes
+    .map(
+      (corners) =>
+        `<polygon points="${corners.map(([x, y]) => `${f1(x - x0)},${f1(y1 - y)}`).join(' ')}"/>`,
+    )
+    .join('');
+  return { w, h, svg: `<svg viewBox="0 0 ${f1(w)} ${f1(h)}" aria-hidden="true">${polygons}</svg>` };
+}
