@@ -65,6 +65,18 @@ export const ICONS = {
     '<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h40L24 36z"/><path d="M14 27l-3 5M24 37v7M34 27l3 5"/></g>',
   fingerless:
     '<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 44V16h6v-4h6v4h0v-6h6v6h6v10l4-3c3-1 5 2 3 5l-7 10v6z"/><path d="M12 36h24M18 16v7M24 16v7M30 16v7"/></g>',
+  'comment-one':
+    '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M44 6H4v30h9v5l10-5h21zM14 21h20"/>',
+  comments:
+    '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"><path stroke-linejoin="round" d="M33 38H22v-8h14v-8h8v16h-5l-3 3z"/><path stroke-linejoin="round" d="M4 6h32v24H17l-4 4l-4-4H4z"/><path d="M12 22h6m-6-8h12"/></g>',
+  voice:
+    '<g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="4"><rect width="14" height="27" x="17" y="4" rx="7"/><path stroke-linecap="round" d="M9 23c0 8.284 6.716 15 15 15s15-6.716 15-15M24 38v6"/></g>',
+  'send-one':
+    '<g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="4"><path d="M42 6L4 20.138l20 3.87L29.005 44z"/><path stroke-linecap="round" d="m24.008 24.008l5.657-5.656"/></g>',
+  close:
+    '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="m8 8l32 32M8 40L40 8"/>',
+  check:
+    '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M43 11L16.875 37L5 25.182"/>',
 } as const;
 
 export type IconName = keyof typeof ICONS;

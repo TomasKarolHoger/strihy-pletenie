@@ -1,6 +1,7 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
+import { FeedbackButton } from '../feedback/feedback-button';
 import { compute, rc3 } from '../pattern';
 import { outline, svgOf } from '../instructions/drawing';
 import { facts } from '../instructions/facts';
@@ -28,7 +29,7 @@ function when(time: number) {
 /** The saved projects, with the last one ready to continue. */
 @Component({
   selector: 'app-home',
-  imports: [Icon, RouterLink],
+  imports: [FeedbackButton, Icon, RouterLink],
   host: { class: 'home' },
   templateUrl: './home-screen.html',
 })

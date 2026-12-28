@@ -1,0 +1,58 @@
+<header appPageBar heading="Pripomienky"></header>
+<div class="page fb-page">
+  @switch (postbox.trouble()) {
+    @case ('unconnected') {
+      <p class="fb-note">
+        Toto zariadenie ešte nie je spojené s Tomášom. Otvorte v ňom odkaz, ktorý Vám poslal.
+        Dovtedy sa pripomienky ukladajú iba tu.
+      </p>
+    }
+    @case ('refused') {
+      <p class="fb-note">Spojenie s Tomášom prestalo platiť. Poproste ho o nový odkaz.</p>
+    }
+    @case ('offline') {
+      <p class="fb-note">
+        Stavy a odpovede sa teraz nepodarilo načítať. Vidíte tie, ktoré boli načítané naposledy.
+      </p>
+    }
+  }
+  @for (item of items(); track item.id) {
+    <article class="fb-card" [attr.data-id]="item.id">
+      <header>
+        <span class="fb-state" [attr.data-state]="item.waiting ? 'waiting' : item.state">
+          @if (item.state === 'done') {
+            <app-icon name="check" />
+          }
+          {{ item.label }}
+        </span>
+        <time>{{ item.when }}</time>
+      </header>
+      <h2>{{ item.text }}</h2>
+      <p class="fb-place">
+        @if (item.thumb) {
+          <img [src]="item.thumb" alt="" />
+        }
+        {{ item.where }}
+      </p>
+      @for (m of item.messages; track m.id) {
+        <div class="fb-message">
+          <strong>
+            {{ m.from === 'author' ? 'Tomáš odpovedal' : 'Vaša odpoveď' }}
+            @if (m.waiting) {
+              , čaká na odoslanie
+            }
+          </strong>
+          {{ m.text }}
+        </div>
+      }
+      @if (item.open) {
+        <button type="button" class="fb-answer" (click)="answer(item.id)">Odpovedať</button>
+      }
+    </article>
+  } @empty {
+    <p class="hint">
+      Zatiaľ ste nič neposlali. Ťuknite hore na ikonu a potom na to, čo myslíte. Môžete písať aj
+      diktovať.
+    </p>
+  }
+</div>

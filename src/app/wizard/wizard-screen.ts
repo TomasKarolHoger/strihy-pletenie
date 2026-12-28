@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, numberAttribute } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { FeedbackButton } from '../feedback/feedback-button';
 import { InputScreen } from '../input/input-screen';
 import { Workspace } from '../store/workspace';
 import { Icon } from '../ui/icon';
@@ -14,7 +15,7 @@ const STEPS: readonly { title: string; parts: readonly string[] }[] = [
 /** A new project, asked for in four steps. */
 @Component({
   selector: 'app-wizard',
-  imports: [Icon, InputScreen, RouterLink],
+  imports: [FeedbackButton, Icon, InputScreen, RouterLink],
   templateUrl: './wizard-screen.html',
 })
 export class WizardScreen {

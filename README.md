@@ -6,6 +6,8 @@ Live at https://tomaskarolhoger.github.io/strihy-pletenie/
 - `src/` is the app, built with Angular and Tailwind CSS.
 - `legacy/` is the original single-file tool. It is no longer published; a test uses it as the
   reference for the calculation.
+- `src/app/feedback/` lets the user mark anything on the screen and send feedback about it.
+  `google/` is the script that receives it.
 - `src/app/pattern/` is the calculation. A test requires the same output as `legacy/`, so a change
   in the calculation has to be made in both.
 

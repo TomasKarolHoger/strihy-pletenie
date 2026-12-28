@@ -12,6 +12,9 @@
         <app-icon name="grid-nine" /><span>Vzorky</span>
       </a>
       <a routerLink="/pomoc" routerLinkActive="on"><app-icon name="help" /><span>Pomoc</span></a>
+      <a routerLink="/pripomienky" routerLinkActive="on">
+        <app-icon name="comments" /><span>Pripomienky</span>
+      </a>
     </nav>
     <button type="button" class="side-theme" (click)="prefs.toggleTheme()">
       <app-icon [name]="prefs.isDark() ? 'sun-one' : 'moon'" />
@@ -29,8 +32,9 @@
 @if (store.toast()) {
   <div id="toast" role="status">
     {{ store.toast() }}
-    @if (store.toastUndo()) {
-      <button type="button" (click)="store.undoToast()">Vrátiť späť</button>
+    @if (store.toastAction(); as action) {
+      <button type="button" (click)="store.runToast()">{{ action.label }}</button>
     }
   </div>
 }
+<app-feedback-layer />
