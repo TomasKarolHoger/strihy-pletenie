@@ -403,7 +403,7 @@ button.btn {
 }
 .cards li {
   display: grid;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: 2px;
 }
 .card {
   display: grid;
@@ -411,12 +411,13 @@ button.btn {
   align-items: center;
   gap: 14px;
   border: 0;
+  border-radius: 8px;
   background: none;
-  padding: 12px 8px;
+  padding: 12px;
   text-align: left;
 }
 .card:hover {
-  background: var(--soft);
+  background: var(--over);
 }
 .card-pic {
   display: grid;
@@ -527,7 +528,8 @@ button.btn {
   .resume {
     display: none;
   }
-  .cards li.on {
+  /* the project shown on the right, marked like the current item of the side menu */
+  .cards li.on .card {
     background: var(--soft);
   }
   .preview {
