@@ -1,6 +1,9 @@
 import { PARTS } from '../input/input-screen';
 import type { Workspace } from '../store/workspace';
 
+/** The place of an idea that is not about any thing on the screen. */
+export const IDEA = 'Nápad';
+
 /* what a person sees as one thing, however many elements it is made of */
 const THINGS =
   'button, a, input, select, textarea, label, summary, li, tr, p, h1, h2, h3, dt, dd, .now, .bar-title';

@@ -49,6 +49,8 @@ function google() {
         },
       }),
       getMaxRows: () => 1000,
+      getMaxColumns: () => 26,
+      getLastColumn: () => Math.max(...cells.map((r) => r.length)),
       getLastRow: () => cells.length,
       setFrozenRows: () => sheet,
       setColumnWidth: () => sheet,
@@ -123,7 +125,20 @@ function google() {
     if (value !== undefined) row[titles().indexOf(title)] = value;
     return row[titles().indexOf(title)];
   };
-  return { post, cell, mails, files, rows: () => sheets['Pripomienky'].cells.length - 1 };
+  /* as it was made by the first version of the script */
+  const dropColumn = (title: string) => {
+    const at = titles().indexOf(title);
+    sheets['Pripomienky'].cells.forEach((row) => row.splice(at, 1));
+  };
+  return {
+    post,
+    cell,
+    dropColumn,
+    titles,
+    mails,
+    files,
+    rows: () => sheets['Pripomienky'].cells.length - 1,
+  };
 }
 
 const item = {
@@ -173,6 +188,29 @@ describe('script of the feedback sheet', () => {
     cell('Stav', '');
     cell('Schválené', 'nie');
     expect(state()).toBe('rejected');
+  });
+
+  it('changes the text until the item is approved', () => {
+    const { post, cell, dropColumn, titles, mails } = google();
+    dropColumn('Upravené');
+    post({ action: 'send', item });
+    const edit = (text: string) =>
+      post({ action: 'edit', id: item.id, text, at: 1_800_000_002_000 });
+    const listed = () => post({ action: 'list' }).items[0];
+    expect(listed().edited).toBeUndefined();
+
+    expect(edit('Je to malé.')).toEqual({ ok: true });
+    expect(edit('Je to malé.')).toEqual({ ok: true });
+    expect(titles().at(-1)).toBe('Upravené');
+    expect(listed()).toMatchObject({ text: 'Je to malé.', edited: 1_800_000_002_000 });
+    expect(mails.length).toBe(2);
+    expect(mails[1].body).toContain('Pred úpravou: =2+2 je málo');
+    edit('Je to veľmi malé.');
+    expect(titles().filter((t) => t === 'Upravené').length).toBe(1);
+
+    cell('Schválené', 'áno');
+    expect(edit('Niečo iné.')).toEqual({ ok: false, error: 'closed' });
+    expect(cell('Pripomienka')).toBe('Je to veľmi malé.');
   });
 
   it('keeps the exchange of messages in order', () => {

@@ -36,6 +36,7 @@
   --room: calc(100dvh - var(--fb-top) - var(--fb-bottom));
   --mark: #d9cff2;
   --mark-line: #6650a4;
+  --shade: #18181f8c;
 }
 @supports (color: light-dark(#fff, #000)) {
   :root {
@@ -66,6 +67,7 @@
     --thumb: light-dark(#e7e3f0, #2f2c40);
     --mark: light-dark(#d9cff2, #40365f);
     --mark-line: var(--acc);
+    --shade: light-dark(#18181f8c, #000000a8);
   }
   :root[data-theme='light'] {
     color-scheme: light;
@@ -2048,18 +2050,23 @@ td {
   position: fixed;
   z-index: 25;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--acc) 12%, transparent);
-  box-shadow: 0 0 0 2.5px var(--acc);
+  /* everything else is in the shade */
+  box-shadow:
+    0 0 0 4px var(--acc),
+    0 0 0 9999px var(--shade);
   pointer-events: none;
-}
-/* a whole card is easy to see without it */
-.fb-frame.line-only {
-  background: none;
 }
 .fb-line {
   bottom: 0;
   gap: 6px;
   padding: 9px 12px 9px 4px;
+}
+/* a message about the microphone must not be in the shade */
+#toast:has(~ app-feedback-layer .fb-line) {
+  z-index: 30;
+}
+.fb-line > .fb-field:first-child {
+  margin-left: 8px;
 }
 .fb-field {
   flex: 1;
@@ -2100,6 +2107,16 @@ td {
 .fb-field textarea::placeholder {
   color: var(--mut);
   opacity: 1;
+}
+/* the whole hint has to fit on a narrow phone */
+@media (max-width: 380px) {
+  .fb-field {
+    padding-left: 13px;
+  }
+  .fb-field textarea::placeholder {
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
 }
 .fb-mic,
 .fb-send {
@@ -2190,6 +2207,17 @@ td {
   color: var(--mut);
   font-size: 13.5px;
 }
+.fb-card time {
+  margin-left: auto;
+  text-align: right;
+}
+.fb-edit {
+  width: 44px;
+  height: 44px;
+  margin: -8px -12px -8px -8px;
+  color: var(--acc);
+  font-size: 19px;
+}
 .fb-state {
   display: inline-flex;
   align-items: center;
@@ -2218,6 +2246,27 @@ td {
   white-space: pre-line;
   text-wrap: pretty;
 }
+.fb-text {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 2px solid var(--acc);
+  border-radius: 12px;
+  outline: 0;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1.35;
+  resize: none;
+  overflow: hidden;
+}
+.fb-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
 .fb-place {
   display: flex;
   align-items: center;
@@ -2232,6 +2281,18 @@ td {
   height: 40px;
   border-radius: 6px;
   box-shadow: 0 0 0 1px var(--line);
+}
+.fb-idea {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 40px;
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--acc);
+  font-size: 21px;
 }
 .fb-message {
   margin-top: 14px;

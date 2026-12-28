@@ -3,13 +3,16 @@ import { Router } from '@angular/router';
 import { Prefs } from '../store/prefs';
 import { Workspace } from '../store/workspace';
 import { Dictation } from './dictation';
-import { describe, pathOf, placeOf } from './marking';
+import { IDEA, describe, pathOf, placeOf } from './marking';
 import { Postbox } from './postbox';
 import type { FeedbackDetails } from './postbox';
 import { takeSnapshot } from './snapshot';
 import type { Snapshot } from './snapshot';
 
-/** Nothing, choosing a thing, writing about it, or answering a reply of the author. */
+/**
+ * Nothing, choosing a thing or writing an idea about none, writing about the chosen thing, or
+ * answering a reply of the author.
+ */
 export type FeedbackMode = 'off' | 'pick' | 'write' | 'reply';
 
 /* the text has to go even when the picture does not succeed */
@@ -40,6 +43,8 @@ export class Feedback {
   /** What is written now. It is not lost when the screen is left before sending. */
   readonly text = computed(() => this.drafts()[this.answered()] ?? '');
   readonly canSend = computed(() => !!this.text().trim());
+  /** The texts of sent items that are being changed in the list, by the id of the item. */
+  readonly edits = signal<Record<string, string>>({});
   private about: ({ where: string } & FeedbackDetails) | null = null;
   private snapshot: Promise<Snapshot | null> = Promise.resolve(null);
 
@@ -49,6 +54,14 @@ export class Feedback {
     this.store.dismiss();
     this.answered.set(NEW);
     this.thing.set(null);
+    this.snapshot = Promise.resolve(null);
+    this.about = {
+      where: IDEA,
+      what: '',
+      path: '',
+      address: this.router.url,
+      device: device(),
+    };
     this.mode.set('pick');
   }
 
@@ -74,6 +87,7 @@ export class Feedback {
 
   answer(id: string, card: Element) {
     this.dictation.stop();
+    this.store.dismiss();
     this.answered.set(id);
     this.thing.set(card);
     this.mode.set('reply');
@@ -143,14 +157,39 @@ export class Feedback {
     await this.deliver(added);
   }
 
-  private async deliver(id: string) {
+  edit(id: string, text: string) {
+    this.edits.update((all) => ({ ...all, [id]: text }));
+  }
+
+  private endEdit(id: string) {
+    this.edits.update(({ [id]: _, ...others }) => others);
+  }
+
+  cancelEdit(id: string, before: string) {
+    const text = this.edits()[id];
+    this.endEdit(id);
+    if (text.trim() === before) return;
+    this.store.notify('Úprava je zrušená.', () => this.edit(id, text));
+  }
+
+  async saveEdit(id: string, before: string) {
+    const text = this.edits()[id].trim();
+    if (!text) return;
+    this.endEdit(id);
+    if (text === before) return;
+    this.postbox.rewrite(id, text);
+    await this.deliver(id, 'Úprava je odoslaná.');
+  }
+
+  private async deliver(id: string, done = 'Ďakujeme, odoslané.') {
     const show = () => void this.router.navigateByUrl('/pripomienky');
     this.store.notify('Odosiela sa…');
     await this.postbox.sync();
     const listed = this.router.url === '/pripomienky';
     const tell = (message: string) =>
       this.store.notify(message, listed ? undefined : show, 'Zobraziť');
-    if (this.postbox.delivered(id)) tell('Ďakujeme, odoslané.');
+    if (this.postbox.closed(id)) tell('Tomáš ju medzitým posúdil, už sa nedá upraviť.');
+    else if (this.postbox.delivered(id)) tell(done);
     else if (this.postbox.trouble() !== 'offline') tell('Uložené, zatiaľ iba v tomto zariadení.');
     else if (navigator.onLine === false) tell('Uložené. Odošle sa, keď bude internet.');
     else tell('Uložené. Odošle sa neskôr samo.');

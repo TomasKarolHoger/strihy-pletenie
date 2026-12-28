@@ -15,20 +15,22 @@ interface Call {
   action: string;
   item?: Record<string, unknown>;
   id?: string;
+  text?: string;
   message?: { text: string };
 }
 
 /* the sheet, as the app sees it */
 function sheet() {
   const calls: Call[] = [];
-  const state = { offline: false, items: [] as object[] };
+  const state = { offline: false, editError: '', items: [] as object[] };
   vi.stubGlobal('fetch', async (url: string, options: { body: string }) => {
     if (!url.includes('script.google.com')) throw new Error('no font in tests');
     if (state.offline) throw new TypeError('offline');
     const call = JSON.parse(options.body) as Call;
     calls.push(call);
     const right = url.includes(SCRIPT) && call.code === CODE;
-    const body = right ? { ok: true, items: state.items } : { ok: false, error: 'code' };
+    const error = !right ? 'code' : call.action === 'edit' ? state.editError : '';
+    const body = error ? { ok: false, error } : { ok: true, items: state.items };
     return { json: async () => body };
   });
   return { calls, state };
@@ -108,6 +110,102 @@ describe('feedback', () => {
       where: 'Pomoc',
       what: 'Nadpis: Ako sa to počíta',
       address: '/pomoc',
+    });
+  });
+
+  it('sends an idea that is not about any thing', async () => {
+    connect();
+    const { calls, state } = sheet();
+    const { page, start, field, write, toast, go } = await render('/pomoc');
+    await start();
+    await write('Chcem tlačiť.');
+    field().form!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(toast()).toContain('odoslané'));
+    expect(calls[0].item).toMatchObject({ text: 'Chcem tlačiť.', where: 'Nápad', what: '' });
+    await start();
+    expect(field().value).toBe('');
+    state.items = [{ ...calls[0].item, state: 'sent', messages: [] }];
+    await go('/pripomienky');
+    await vi.waitFor(() => expect(page.querySelector('.fb-card .fb-idea')).toBeTruthy());
+  });
+
+  it('keeps what was written when a thing is marked after that', async () => {
+    sheet();
+    const { page, start, click, field, write } = await render('/pomoc');
+    await start();
+    await write('Toto');
+    await click(page.querySelector('.help h2')!);
+    expect(page.querySelector('.fb-strip')).toBeNull();
+    expect(field().value).toBe('Toto');
+  });
+
+  describe('changing a sent text', () => {
+    const base = { at: Date.now(), where: 'Pletiem', thumb: '', messages: [] };
+    const open = async (editError = '') => {
+      connect();
+      const { calls, state } = sheet();
+      state.editError = editError;
+      state.items = [
+        { ...base, id: 'one', text: 'Pôvodný', state: 'sent' },
+        { ...base, id: 'two', text: 'Schválený', state: 'approved' },
+      ];
+      const app = await render('/pripomienky');
+      const card = () => app.page.querySelector('[data-id="one"]')!;
+      await vi.waitFor(() => expect(card()).toBeTruthy());
+      const write = async (text: string) => {
+        await app.click(card().querySelector('.fb-edit')!);
+        const field = card().querySelector('textarea')!;
+        expect(field.value).toBe('Pôvodný');
+        field.value = text;
+        field.dispatchEvent(new Event('input'));
+        await new Promise((r) => setTimeout(r));
+      };
+      return { ...app, calls, state, card, write };
+    };
+
+    it('is possible only until it is approved', async () => {
+      const { page, calls, card, write, click, toast } = await open();
+      expect(page.querySelectorAll('.fb-edit').length).toBe(1);
+      await write('Nový');
+      await click(card().querySelector('.pri')!);
+      await vi.waitFor(() => expect(toast()).toContain('Úprava je odoslaná'));
+      expect(calls.at(-1)).toMatchObject({ action: 'edit', id: 'one', text: 'Nový' });
+      expect(card().textContent).toContain('Nový');
+      expect(card().textContent).toContain('upravené');
+    });
+
+    it('can be cancelled and taken back', async () => {
+      const { page, calls, card, write, click } = await open();
+      await write('Nový');
+      await click(card().querySelector('.ghost')!);
+      expect(card().querySelector('h2')!.textContent).toBe('Pôvodný');
+      await click(page.querySelector('#toast button')!);
+      expect(card().querySelector('textarea')!.value).toBe('Nový');
+      expect(calls.some((c) => c.action === 'edit')).toBe(false);
+    });
+
+    it('waits for the new script and does not hold up the rest', async () => {
+      const { page, calls, card, write, click, go } = await open('action');
+      await write('Nový');
+      await click(card().querySelector('.pri')!);
+      await vi.waitFor(() => expect(page.textContent).toContain('nový skript'));
+      expect(card().textContent).toContain('Čaká na odoslanie');
+      await go('/pomoc');
+      await go('/pripomienky');
+      await vi.waitFor(() => expect(calls.filter((c) => c.action === 'edit').length).toBe(2));
+      await vi.waitFor(() => expect(calls.at(-1)?.action).toBe('list'));
+      expect(card().textContent).toContain('Nový');
+    });
+
+    it('shows the approved text when it came too late', async () => {
+      const { state, card, write, click, toast } = await open('closed');
+      await write('Nový');
+      state.items = [{ ...base, id: 'one', text: 'Pôvodný', state: 'approved' }];
+      await click(card().querySelector('.pri')!);
+      await vi.waitFor(() => expect(toast()).toContain('už sa nedá upraviť'));
+      expect(card().textContent).toContain('Pôvodný');
+      expect(card().textContent).toContain('Schválené');
+      expect(card().querySelector('.fb-edit')).toBeNull();
     });
   });
 

@@ -10,6 +10,11 @@
     @case ('refused') {
       <p class="fb-note">Spojenie s Tomášom prestalo platiť. Poproste ho o nový odkaz.</p>
     }
+    @case ('outdated') {
+      <p class="fb-note">
+        Úprava zatiaľ čaká v tomto zariadení. Tomáš musí najprv vložiť do tabuľky nový skript.
+      </p>
+    }
     @case ('offline') {
       <p class="fb-note">
         Stavy a odpovede sa teraz nepodarilo načítať. Vidíte tie, ktoré boli načítané naposledy.
@@ -17,20 +22,48 @@
     }
   }
   @for (item of items(); track item.id) {
+    @let draft = feedback.edits()[item.id];
     <article class="fb-card" [attr.data-id]="item.id">
       <header>
-        <span class="fb-state" [attr.data-state]="item.waiting ? 'waiting' : item.state">
+        <span class="fb-state" [attr.data-state]="item.waits ? 'waiting' : item.state">
           @if (item.state === 'done') {
             <app-icon name="check" />
           }
           {{ item.label }}
         </span>
         <time>{{ item.when }}</time>
+        @if (item.editable && draft === undefined) {
+          <button
+            type="button"
+            class="icb fb-edit"
+            aria-label="Upraviť pripomienku"
+            title="Upraviť pripomienku"
+            (click)="edit(item.id, item.text)"
+          >
+            <app-icon name="edit" />
+          </button>
+        }
       </header>
-      <h2>{{ item.text }}</h2>
+      @if (draft === undefined) {
+        <h2>{{ item.text }}</h2>
+      } @else {
+        <textarea
+          #field
+          class="fb-text"
+          rows="1"
+          maxlength="4000"
+          aria-label="Text pripomienky"
+          [value]="draft"
+          (input)="feedback.edit(item.id, field.value)"
+          (keydown.enter)="enter($event, item.id, item.text)"
+          (keydown.escape)="feedback.cancelEdit(item.id, item.text)"
+        ></textarea>
+      }
       <p class="fb-place">
         @if (item.thumb) {
           <img [src]="item.thumb" alt="" />
+        } @else if (item.idea) {
+          <span class="fb-idea"><app-icon name="tips" /></span>
         }
         {{ item.where }}
       </p>
@@ -45,14 +78,29 @@
           {{ m.text }}
         </div>
       }
+      @if (draft !== undefined) {
+        <div class="fb-actions">
+          <button
+            type="button"
+            class="btn pri"
+            [disabled]="!draft.trim()"
+            (click)="feedback.saveEdit(item.id, item.text)"
+          >
+            Uložiť
+          </button>
+          <button type="button" class="btn ghost" (click)="feedback.cancelEdit(item.id, item.text)">
+            Zrušiť
+          </button>
+        </div>
+      }
       @if (item.open) {
         <button type="button" class="fb-answer" (click)="answer(item.id)">Odpovedať</button>
       }
     </article>
   } @empty {
     <p class="hint">
-      Zatiaľ ste nič neposlali. Ťuknite hore na ikonu a potom na to, čo myslíte. Môžete písať aj
-      diktovať.
+      Zatiaľ ste nič neposlali. Ťuknite hore na ikonu a potom na to, čo myslíte, alebo rovno napíšte
+      nápad. Môžete písať aj diktovať.
     </p>
   }
 </div>

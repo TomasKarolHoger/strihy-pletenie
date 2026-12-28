@@ -182,9 +182,9 @@ export async function takeSnapshot(thing: Element, dark: boolean): Promise<Snaps
   full.context.scale(scale, scale);
   full.context.drawImage(image, 0, -top, w, h);
   full.context.strokeStyle = dark ? '#c3b3f5' : '#6650a4';
-  full.context.lineWidth = 3;
+  full.context.lineWidth = 4;
   full.context.beginPath();
-  full.context.roundRect(box.left - 3, box.top - top - 3, box.width + 6, box.height + 6, 10);
+  full.context.roundRect(box.left - 4, box.top - top - 4, box.width + 8, box.height + 8, 10);
   full.context.stroke();
 
   return {
