@@ -1,0 +1,72 @@
+{
+  "configVersion": 1,
+  "timestamp": 1798495264077,
+  "index": "/strihy-pletenie/pr-preview/pr-19/index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/strihy-pletenie/pr-preview/pr-19/apple-touch-icon.png",
+        "/strihy-pletenie/pr-preview/pr-19/favicon.ico",
+        "/strihy-pletenie/pr-preview/pr-19/favicon.svg",
+        "/strihy-pletenie/pr-preview/pr-19/icons/icon-192.png",
+        "/strihy-pletenie/pr-preview/pr-19/icons/icon-512.png",
+        "/strihy-pletenie/pr-preview/pr-19/icons/maskable-512.png",
+        "/strihy-pletenie/pr-preview/pr-19/index.html",
+        "/strihy-pletenie/pr-preview/pr-19/main-5BXYYTK4.js",
+        "/strihy-pletenie/pr-preview/pr-19/manifest.webmanifest",
+        "/strihy-pletenie/pr-preview/pr-19/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2",
+        "/strihy-pletenie/pr-preview/pr-19/media/figtree-latin-wght-normal-P4GXDL2C.woff2",
+        "/strihy-pletenie/pr-preview/pr-19/styles-CE5W7CHL.css"
+      ],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [],
+  "hashTable": {
+    "/strihy-pletenie/pr-preview/pr-19/apple-touch-icon.png": "1c2ca54cdf4791eea1a6f90ad5724c9a0faf4ff2",
+    "/strihy-pletenie/pr-preview/pr-19/favicon.ico": "75893b23f8ae3b9b5c55f6fa24f80c91dc0b6b86",
+    "/strihy-pletenie/pr-preview/pr-19/favicon.svg": "c1d7c93797b7b477abeac8e84fcc5225891cdae0",
+    "/strihy-pletenie/pr-preview/pr-19/icons/icon-192.png": "8cad886be7350fe586216eaa135195ccac612b5c",
+    "/strihy-pletenie/pr-preview/pr-19/icons/icon-512.png": "35fe14af5fd87fff269ef1e90de975da108da78b",
+    "/strihy-pletenie/pr-preview/pr-19/icons/maskable-512.png": "66e5fc303a915644d78146ca247bcf52d5751b63",
+    "/strihy-pletenie/pr-preview/pr-19/index.html": "a41bde9dda0bc5fbc3600145937c977107528531",
+    "/strihy-pletenie/pr-preview/pr-19/main-5BXYYTK4.js": "005dc509de0886e711bdf627dcbd40bee0d4b1e2",
+    "/strihy-pletenie/pr-preview/pr-19/manifest.webmanifest": "fa87bc1a6ca7a2c51f846f52bc141492568f6dc6",
+    "/strihy-pletenie/pr-preview/pr-19/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2": "d76cfa280db6802955c1dae1d847095b57823f6d",
+    "/strihy-pletenie/pr-preview/pr-19/media/figtree-latin-wght-normal-P4GXDL2C.woff2": "aadba6ec183ffcbf3681d08deabb75b5cbe76fb6",
+    "/strihy-pletenie/pr-preview/pr-19/styles-CE5W7CHL.css": "f97edeadd51f40e862cf8991eee6a2edd6a1cc95"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/pr-preview\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/next\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "performance"
+}
