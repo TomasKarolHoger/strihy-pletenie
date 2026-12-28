@@ -1581,20 +1581,19 @@ td {
 #pletiem {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   height: max(560px, 100dvh);
 }
 .set .inp {
   width: 126px;
 }
+/* everything that is controlled is on the left, the drawing has the right half */
 .kn-bar {
-  grid-area: 1 / 1 / 2 / -1;
+  min-height: 62px;
+  border-bottom: 0;
 }
-/* the title stays over the left half, the pieces are over the drawing */
 .kn-bar .bar-title {
-  flex: none;
-  width: calc(50% - 72px);
-  margin-right: auto;
+  min-width: 0;
 }
 .kn-bar h1 {
   overflow: hidden;
@@ -1620,6 +1619,7 @@ td {
   flex: none;
 }
 .kp {
+  grid-area: 1 / 2 / -1;
   background: var(--stage);
   position: relative;
   overflow: hidden;
@@ -1630,14 +1630,11 @@ td {
 }
 /* the pieces, each with a ring that fills as it is knitted */
 .pcs {
-  grid-area: 1 / 2;
-  align-self: center;
-  z-index: 7;
-  margin-right: 66px;
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  padding: 0 16px 10px;
+  border-bottom: 1px solid var(--line);
 }
 .pcs button {
   flex: none;
@@ -1697,20 +1694,19 @@ td {
   stroke: var(--accink);
   stroke-width: 2;
 }
-@media (max-width: 1100px) {
+@media (max-width: 1400px) {
   .pcs .wide-only {
     display: none;
   }
 }
-/* a narrow window: the pieces take room from the title */
-@media (min-width: 781px) and (max-width: 1000px) {
-  .kn-bar .bar-title {
-    width: 230px;
-  }
-  .pcs {
-    grid-column: 1 / -1;
-    justify-self: end;
-    max-width: calc(100% - 380px);
+/* the message is under the drawing, away from the pieces and the needles */
+@media (min-width: 781px) {
+  .shell:has(#pletiem) ~ #toast {
+    left: 75%;
+    top: auto;
+    bottom: 25.5px;
+    width: max-content;
+    max-width: calc(50% - 32px);
   }
 }
 /* the sections of the piece, as long as they have rows */
@@ -2156,19 +2152,17 @@ td {
   .kn > * + * {
     margin-top: 14px;
   }
-  .kn-bar .bar-title {
-    flex: 1;
-    width: auto;
-    min-width: 0;
+  .kn-bar {
+    min-height: 69px;
+    border-bottom: 1px solid var(--line);
   }
   .pcs {
     flex: none;
-    align-self: stretch;
-    z-index: auto;
+    flex-wrap: nowrap;
     gap: 0;
-    margin-right: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
     padding: 7px 6px;
-    border-bottom: 1px solid var(--line);
   }
   .pcs button {
     gap: 6px;
