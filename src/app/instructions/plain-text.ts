@@ -1,59 +1,25 @@
 /* The whole instructions as plain text, for copying. */
-import { KIND, cap1, fmt, intro, pat, rc3, steps } from '../pattern';
+import { intro, rc3, steps } from '../pattern';
 import type { Project, compute } from '../pattern';
-import { CUT_CONTROLS, cutContext } from '../input/cut-controls';
-import { partText } from '../input/pattern-section';
 import { low1 } from '../store/text';
-import { effective } from '../store/effective';
 import { facts, states, twin, usage } from './facts';
+import { cut, gauges, machine, measures, patterns, size, yarn } from './overview';
+import type { Row } from './overview';
 
 type Result = ReturnType<typeof compute>;
 
-export function overview(st: Project, res: Result): [string, string][] {
-  const g = res.g;
-  const y = st.yarn;
-  const others = [...res.used].filter(([id, big]) => id !== res.main && big);
-  const opt = effective(st).opt as unknown as Record<string, unknown>;
-  const size = { d: 'dámska ', p: 'pánska ', k: 'detská ' };
-  const gauge =
-    cap1(pat(res.main).n) +
-    `: ${fmt(g.s * 10)} očiek × ${fmt(g.r * 10)} riadkov na 10 cm` +
-    others
-      .map(([id]) => {
-        const h = res.gp(id);
-        const estimate = h.os && h.or ? '' : ' (odhad)';
-        return `; ${pat(id).n}: ${fmt(h.s * 10)} × ${fmt(h.r * 10)}${estimate}`;
-      })
-      .join('');
-  const yarn = [
-    y.name,
-    y.kind && !String(y.name).toLowerCase().includes(y.kind.toLowerCase()) ? y.kind : '',
-    y.m100 ? fmt(y.m100) + ' m/100 g' : '',
-    y.ply > 1 ? y.ply + ' nite spolu' : '',
-    y.tens ? 'hustota ' + y.tens : '',
-  ];
-  const cut = CUT_CONTROLS.filter((c) => c[3](cutContext(st, res))).map(([name, label, items]) => {
-    const item = items.find(([v]) => v === String(opt[name]));
-    return item ? `${label.toLowerCase()}: ${item[1].toLowerCase()}` : '';
-  });
-  let sizeText = st.size;
-  if (KIND[st.g] !== 'bag') {
-    sizeText = st.grp === 'v' ? 'vlastné miery' : size[st.grp] + st.size;
-  }
-  const rows: [string, string][] = [
-    ['Stroj', res.M.name + (st.mach === 'sk155' && st.two155 ? ' s druhým lôžkom' : '')],
-    ['Vzorka', gauge],
-    ['Priadza', yarn.filter(Boolean).join(', ')],
-    ['Veľkosť', sizeText],
-    ['Strih', cut.filter(Boolean).join('; ')],
-    ['Vzory a lemy', res.parts.map((p) => low1(p.l) + ': ' + partText(st, p)).join('; ')],
-    [
-      'Miery výrobku',
-      res.fields.list
-        .filter((f) => !f.body)
-        .map((f) => low1(f.l) + ' ' + fmt(f.v))
-        .join(', ') + ' cm',
-    ],
+function overview(st: Project, res: Result): Row[] {
+  const list = (rows: Row[]) => rows.map(([name, value]) => `${name}: ${value}`).join('; ');
+  const tension = st.yarn.tens ? 'hustota ' + st.yarn.tens : '';
+  const sizes = measures(res).map(([name, value]) => `${low1(name)} ${value}`);
+  const rows: Row[] = [
+    ['Stroj', machine(st, res)],
+    ['Vzorka', list(gauges(res))],
+    ['Priadza', [yarn(st), tension].filter(Boolean).join(', ')],
+    ['Veľkosť', size(st)],
+    ['Strih', list(cut(st, res).map(([name, value]) => [name.toLowerCase(), value]))],
+    ['Vzory a lemy', list(patterns(st, res).map(([name, value]) => [low1(name), value]))],
+    ['Miery výrobku', sizes.join(', ') + ' cm'],
   ];
   return rows.filter((r) => r[1]);
 }

@@ -3,7 +3,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { FeedbackButton } from '../feedback/feedback-button';
 import { compute, rc3 } from '../pattern';
-import { outline, svgOf } from '../instructions/drawing';
+import { shape, svgOf } from '../instructions/drawing';
 import { facts } from '../instructions/facts';
 import { position } from '../knitting/counter';
 import { GARMENTS } from '../store/choices';
@@ -91,22 +91,7 @@ export class HomeScreen {
   /** The bare shape of the piece, for the list. */
   private thumb(doc: ProjectDoc) {
     const { res, piece } = this.piece(doc);
-    const shapes = outline({ st: doc.st, res }, piece).parts.flatMap((part) =>
-      part.patches.map((patch) => [...patch.L, ...[...patch.R].reverse()]),
-    );
-    const points = shapes.flat();
-    const xs = points.map(([x]) => x);
-    const ys = points.map(([, y]) => y);
-    const [x0, x1, y1] = [Math.min(...xs), Math.max(...xs), Math.max(...ys)];
-    const svg = shapes
-      .map(
-        (shape) =>
-          `<polygon points="${shape.map(([x, y]) => `${(x - x0).toFixed(1)},${(y1 - y).toFixed(1)}`).join(' ')}"/>`,
-      )
-      .join('');
-    return this.sanitizer.bypassSecurityTrustHtml(
-      `<svg viewBox="0 0 ${(x1 - x0).toFixed(1)} ${(y1 - Math.min(...ys)).toFixed(1)}" aria-hidden="true">${svg}</svg>`,
-    );
+    return this.sanitizer.bypassSecurityTrustHtml(shape({ st: doc.st, res }, piece).svg);
   }
 
   private describe(id: string, doc: ProjectDoc) {

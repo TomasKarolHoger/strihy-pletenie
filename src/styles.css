@@ -2675,7 +2675,12 @@ td {
 /* The printed pattern. */
 @page {
   size: A4;
-  margin: 13mm;
+  margin: 13mm 13mm 17mm;
+  font:
+    9pt 'Figtree',
+    Arial,
+    sans-serif;
+  color: #555;
 }
 #tlac {
   --ink: #111;
@@ -2720,9 +2725,6 @@ td {
   break-before: page;
   padding-top: 10px;
 }
-#tlac article:first-of-type {
-  break-before: auto;
-}
 #tlac h2,
 #tlac h3,
 #tlac .sec > p:has(+ ol) {
@@ -2733,22 +2735,72 @@ td {
   padding-top: 16px;
   break-inside: avoid;
 }
-#tlac .ov {
-  border-collapse: collapse;
+#tlac header h1 {
+  margin: 0 0 14px;
+  font-size: 24pt;
+}
+/* the shapes stand on one line, also when a name below takes two */
+#tlac .shapes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  justify-content: space-around;
+  gap: 0 6mm;
+  margin-bottom: 16px;
+}
+#tlac figure {
+  margin: 0;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  align-items: end;
+}
+#tlac figcaption {
+  align-self: start;
+  margin-top: 6px;
+  font-size: 10pt;
+  font-weight: 600;
+  text-align: center;
+}
+#tlac .shapes svg {
   width: 100%;
-  margin: 0 0 10px;
+  margin: 0;
+  fill: #eceaf0;
+  stroke: #333;
+  overflow: visible;
 }
-#tlac .ov th,
-#tlac .ov td {
-  text-align: left;
-  vertical-align: top;
-  padding: 4px 12px 4px 0;
-  border-top: 1px solid #bbb;
-  font-size: 11pt;
-  color: #111;
+#tlac .shapes polygon {
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
-#tlac .ov th {
-  white-space: nowrap;
+#tlac .ov2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 9mm;
+}
+#tlac .ov {
+  margin: 0;
+}
+#tlac .ov div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4mm;
+  padding: 3px 0;
+  border-bottom: 1px solid #ccc;
+  break-inside: avoid;
+  font-size: 10pt;
+  line-height: 1.35;
+}
+#tlac .ov dt {
+  flex: none;
+  max-width: 62%;
+  color: #555;
+}
+#tlac .ov dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
 }
 #tlac .st {
   list-style: none;
