@@ -1747,23 +1747,69 @@ td {
   padding: 18px;
 }
 .account {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px 14px;
-  align-items: center;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--quiet);
 }
 .account p {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: var(--mut);
 }
-.account > button,
-.account > .hint {
-  grid-column: 1 / -1;
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.account-who {
+  flex: 1;
+  min-width: 0;
+}
+.account-who :is(h2, p) {
+  overflow-wrap: anywhere;
+}
+.account .account-note {
+  margin-top: 12px;
+  color: var(--ink);
 }
 .avatar {
-  width: 54px;
-  height: 54px;
-  font-size: 28px;
+  width: 48px;
+  height: 48px;
+  background: color-mix(in srgb, var(--acc) 16%, var(--field));
+  font-size: 20px;
+}
+.avatar span,
+.side-profile b i {
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+.side-profile b i {
+  font-size: 13px;
+}
+.quiet {
+  flex: none;
+  min-height: 44px;
+  margin-right: -8px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--acc);
+  font-weight: 600;
+}
+.quiet:hover {
+  background: var(--over);
+}
+.google {
+  width: 100%;
+  margin-top: 14px;
+  justify-content: center;
+  gap: 12px;
+}
+.google svg {
+  width: 20px;
+  height: 20px;
 }
 .page h2 + .seg {
   margin-top: 12px;

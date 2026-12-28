@@ -47,6 +47,15 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "emulator": {
+              "serviceWorker": false,
+              "fileReplacements": [
+                {
+                  "replace": "src/app/account/config.ts",
+                  "with": "src/app/account/config.emulator.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"

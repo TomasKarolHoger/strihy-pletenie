@@ -3,6 +3,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { Account } from './account/account';
 import { FeedbackLayer } from './feedback/feedback-layer';
 import { Installable } from './store/installable';
 import { Prefs } from './store/prefs';
@@ -24,6 +25,7 @@ export class App {
   readonly store = inject(Workspace);
   readonly prefs = inject(Prefs);
   readonly installable = inject(Installable);
+  readonly account = inject(Account);
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly url = signal('/');
