@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       - run: npm test -- --watch=false
       - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run e2e
 
   # GitHub Pages serves the gh-pages branch: the site at its root, previews in pr-preview/.
   deploy:
