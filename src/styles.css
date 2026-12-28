@@ -304,8 +304,20 @@ app-icon svg {
   font-size: 24px;
   text-decoration: none;
 }
-.icb:hover {
+.icb:hover:not(:disabled) {
   background: var(--soft);
+}
+/* drawn a little smaller, so they stay calmer than the main button */
+.tool {
+  font-size: 21px;
+}
+/* between the tools and the main button of a bar */
+.bar-line {
+  flex: none;
+  width: 1px;
+  height: 26px;
+  margin-inline: 6px;
+  background: var(--line);
 }
 .menu {
   position: relative;
@@ -2010,9 +2022,6 @@ td {
   .columns {
     grid-template-columns: 260px minmax(0, 1fr);
   }
-  .undo span {
-    display: none;
-  }
 }
 /* the menu repeats only what a narrow screen has no button for */
 @media (min-width: 781px) {
@@ -2055,13 +2064,6 @@ td {
   .bar {
     padding-inline: 8px;
     gap: 6px;
-  }
-  .bar .undo {
-    border-color: transparent;
-    box-shadow: none;
-    min-width: 46px;
-    padding: 0;
-    font-size: 22px;
   }
   .project {
     height: auto;

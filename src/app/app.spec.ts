@@ -19,7 +19,9 @@ async function render(url = '/projekt/zadanie') {
   await go(url);
   const page = fixture.nativeElement as HTMLElement;
   const button = (text: string) =>
-    [...page.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
+    [...page.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === text || b.getAttribute('aria-label') === text,
+    )!;
   const input = (id: string) => page.querySelector<HTMLInputElement>('#' + id)!;
   const type = async (id: string, value: string) => {
     input(id).value = value;
@@ -52,7 +54,7 @@ describe('input screen', () => {
     expect(store.project().over['len']).toBe(75.5);
     expect(stitches()).toBeGreaterThan(before);
 
-    button('Späť').click();
+    button('Vrátiť zmenu').click();
     await settle();
     expect(input('over-len').value).toBe('60');
     expect(stitches()).toBe(before);
