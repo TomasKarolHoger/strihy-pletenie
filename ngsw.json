@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1798495996620,
+  "timestamp": 1798496531967,
   "index": "/strihy-pletenie/index.html",
   "assetGroups": [
     {
@@ -12,17 +12,19 @@
       },
       "urls": [
         "/strihy-pletenie/apple-touch-icon.png",
+        "/strihy-pletenie/chunk-J6NDUX25.js",
+        "/strihy-pletenie/chunk-PNJIAAHK.js",
         "/strihy-pletenie/favicon.ico",
         "/strihy-pletenie/favicon.svg",
         "/strihy-pletenie/icons/icon-192.png",
         "/strihy-pletenie/icons/icon-512.png",
         "/strihy-pletenie/icons/maskable-512.png",
         "/strihy-pletenie/index.html",
-        "/strihy-pletenie/main-5QYK3MQQ.js",
+        "/strihy-pletenie/main-DKQ6KKQH.js",
         "/strihy-pletenie/manifest.webmanifest",
         "/strihy-pletenie/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2",
         "/strihy-pletenie/media/figtree-latin-wght-normal-P4GXDL2C.woff2",
-        "/strihy-pletenie/styles-RC2I45CS.css"
+        "/strihy-pletenie/styles-5NUDIFP4.css"
       ],
       "patterns": []
     }
@@ -30,17 +32,19 @@
   "dataGroups": [],
   "hashTable": {
     "/strihy-pletenie/apple-touch-icon.png": "1c2ca54cdf4791eea1a6f90ad5724c9a0faf4ff2",
+    "/strihy-pletenie/chunk-J6NDUX25.js": "81470518fdfe19a7dd1274e17acb5bd8e9c4b2c6",
+    "/strihy-pletenie/chunk-PNJIAAHK.js": "528ce9b2a90b6a7a283bddb143bb941abff1496e",
     "/strihy-pletenie/favicon.ico": "75893b23f8ae3b9b5c55f6fa24f80c91dc0b6b86",
     "/strihy-pletenie/favicon.svg": "c1d7c93797b7b477abeac8e84fcc5225891cdae0",
     "/strihy-pletenie/icons/icon-192.png": "8cad886be7350fe586216eaa135195ccac612b5c",
     "/strihy-pletenie/icons/icon-512.png": "35fe14af5fd87fff269ef1e90de975da108da78b",
     "/strihy-pletenie/icons/maskable-512.png": "66e5fc303a915644d78146ca247bcf52d5751b63",
-    "/strihy-pletenie/index.html": "20ffb7b1886de4d2cb3911e6b8653819a6cc3d74",
-    "/strihy-pletenie/main-5QYK3MQQ.js": "a9ff5bd3d48195c4a4c8dfe232615de5b1ef7510",
+    "/strihy-pletenie/index.html": "0d37999e23f7d54d217b5d7707a98ec6a5c4948c",
+    "/strihy-pletenie/main-DKQ6KKQH.js": "b1e9f74fe48477fd298d58bdbea6ca2e86619dd9",
     "/strihy-pletenie/manifest.webmanifest": "fa87bc1a6ca7a2c51f846f52bc141492568f6dc6",
     "/strihy-pletenie/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2": "d76cfa280db6802955c1dae1d847095b57823f6d",
     "/strihy-pletenie/media/figtree-latin-wght-normal-P4GXDL2C.woff2": "aadba6ec183ffcbf3681d08deabb75b5cbe76fb6",
-    "/strihy-pletenie/styles-RC2I45CS.css": "a6f30e4a0f7dc97eae2c97bcc7c36c2836db3a7e"
+    "/strihy-pletenie/styles-5NUDIFP4.css": "c3e06d4c66de7b0fa824fb06a90b2dcfb38eff00"
   },
   "navigationUrls": [
     {
