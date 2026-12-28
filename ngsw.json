@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1798493923497,
+  "timestamp": 1798495478903,
   "index": "/strihy-pletenie/index.html",
   "assetGroups": [
     {
@@ -18,11 +18,11 @@
         "/strihy-pletenie/icons/icon-512.png",
         "/strihy-pletenie/icons/maskable-512.png",
         "/strihy-pletenie/index.html",
-        "/strihy-pletenie/main-G7F6V2XF.js",
+        "/strihy-pletenie/main-5BXYYTK4.js",
         "/strihy-pletenie/manifest.webmanifest",
         "/strihy-pletenie/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2",
         "/strihy-pletenie/media/figtree-latin-wght-normal-P4GXDL2C.woff2",
-        "/strihy-pletenie/styles-GH44TBNY.css"
+        "/strihy-pletenie/styles-CE5W7CHL.css"
       ],
       "patterns": []
     }
@@ -35,12 +35,12 @@
     "/strihy-pletenie/icons/icon-192.png": "8cad886be7350fe586216eaa135195ccac612b5c",
     "/strihy-pletenie/icons/icon-512.png": "35fe14af5fd87fff269ef1e90de975da108da78b",
     "/strihy-pletenie/icons/maskable-512.png": "66e5fc303a915644d78146ca247bcf52d5751b63",
-    "/strihy-pletenie/index.html": "11018fa823578a70359a393cfe8ae90ff92412bb",
-    "/strihy-pletenie/main-G7F6V2XF.js": "f81fb16c87719f945c1adc273540d077c4809aa1",
+    "/strihy-pletenie/index.html": "399ea053aa8a53e2f3dde13a56b9545012ee0a1b",
+    "/strihy-pletenie/main-5BXYYTK4.js": "005dc509de0886e711bdf627dcbd40bee0d4b1e2",
     "/strihy-pletenie/manifest.webmanifest": "fa87bc1a6ca7a2c51f846f52bc141492568f6dc6",
     "/strihy-pletenie/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2": "d76cfa280db6802955c1dae1d847095b57823f6d",
     "/strihy-pletenie/media/figtree-latin-wght-normal-P4GXDL2C.woff2": "aadba6ec183ffcbf3681d08deabb75b5cbe76fb6",
-    "/strihy-pletenie/styles-GH44TBNY.css": "7d919656eedf38b6ee2b1a5b8138a6ef8ca07c0a"
+    "/strihy-pletenie/styles-CE5W7CHL.css": "f97edeadd51f40e862cf8991eee6a2edd6a1cc95"
   },
   "navigationUrls": [
     {
