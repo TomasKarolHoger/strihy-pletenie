@@ -54,6 +54,16 @@ interface Held {
   b: number;
   y: number;
 }
+/* a counter state beside the drawing, in three windows like on the machine */
+const counterLabel = (rc: string, y: number) =>
+  `<rect x="2" y="${f1(y - 11)}" width="48" height="22" rx="5" class="bd"/><path d="M18 ${f1(y - 11)}v22M34 ${f1(y - 11)}v22" class="bl"/>` +
+  [...rc]
+    .map(
+      (d, i) =>
+        `<text x="${10 + 16 * i}" y="${f1(y + 5.6)}" class="bt" text-anchor="middle">${d}</text>`,
+    )
+    .join('');
+
 interface Label {
   y: number;
   t?: string;
@@ -448,7 +458,7 @@ export function pic(source: Source, p: Piece, o: PicOptions) {
       svg.push(
         `<path d="M50 ${f1(e.p)}L${f1(Math.min(62, xa))} ${f1(e.q)}H${f1(cx)}" class="ld"/>` +
           (e.rc
-            ? `<rect x="6" y="${f1(e.p - 11)}" width="44" height="22" rx="4" class="bd"/><text x="28" y="${f1(e.p + 5.5)}" class="bt" text-anchor="middle">${e.rc}</text>`
+            ? counterLabel(e.rc, e.p)
             : `<text x="48" y="${f1(e.p + 5)}" text-anchor="end" class="mt">${e.t}</text>`),
       );
     for (const e of place(R))

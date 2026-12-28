@@ -16,6 +16,7 @@ import { edges, pic, svgOf } from './drawing';
 import { facts, howTo, shownSteps, states, twin, usage } from './facts';
 import { mark, unmark } from './highlight';
 import { plainText } from './plain-text';
+import { RowNumber } from '../ui/row-number';
 
 /* the whole view is 15 % bigger, the drawing grows together with the text */
 const ZOOM = 1.15;
@@ -23,6 +24,7 @@ const ZOOM = 1.15;
 /** The drawing, the warnings and the written instructions of the chosen piece. */
 @Component({
   selector: 'section[appInstructions]',
+  imports: [RowNumber],
   host: { '(window:resize)': 'measure()' },
   templateUrl: './instructions-screen.html',
 })

@@ -57,8 +57,8 @@
           </nav>
         }
         <p class="key">
-          Číslo <span class="rc">128</span> je stav počítadla. Keď ho počítadlo ukáže, urobte úpravu
-          a pleťte ďalej.
+          Číslo <app-row-number [rc]="128" /> je stav počítadla. Keď ho počítadlo ukáže, urobte
+          úpravu a pleťte ďalej.
         </p>
         @if (v.piece.pair) {
           <p>
@@ -100,9 +100,9 @@
                       (change)="tick(key)"
                     />
                     <span class="rng">
-                      <span class="rc" [class.lt]="e.plain">{{ rc3(e.a) }}</span>
+                      <app-row-number [rc]="e.a" [class.lt]="e.plain" />
                       @if (e.b !== e.a) {
-                        –<span class="rc" [class.lt]="e.plain">{{ rc3(e.b) }}</span>
+                        –<app-row-number [rc]="e.b" [class.lt]="e.plain" />
                       }
                     </span>
                     <div>
@@ -137,7 +137,7 @@
                       @for (r of sec.rows; track $index) {
                         <tr [attr.data-r]="r.rc">
                           <td>
-                            <span class="rc">{{ rc3(r.rc) }}</span>
+                            <app-row-number [rc]="r.rc" />
                           </td>
                           <td>{{ cap1(r.t) }}</td>
                           <td>{{ r.n }}</td>

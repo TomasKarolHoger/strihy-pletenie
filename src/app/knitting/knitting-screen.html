@@ -42,7 +42,7 @@
       <span
         >{{ p.short }}<span class="wide-only">{{ p.rest }}</span>
         @if (p.qty > 1) {
-          <small>{{ p.qty }}×</small>
+          <small>{{ p.id === v.p.id && !p.done ? v.kus + ' z ' + p.qty : p.qty + '×' }}</small>
         }
       </span>
     </button>
@@ -61,27 +61,14 @@
         <span
           >{{ s.title }}
           @if (s.now) {
-            <small>{{ rc3(v.rc) }} z {{ rc3(v.s.rc1) }}</small>
+            <small
+              >{{ v.s.rep ? v.op + ' z ' + v.s.rep + ', riadok ' : '' }}{{ rc3(v.rc) }} z
+              {{ rc3(v.s.rc1) }}</small
+            >
           }
         </span>
       </button>
     }
-  </div>
-  <div class="cnt">
-    <div class="dg" role="img" [attr.aria-label]="'Stav počítadla ' + v.rc">
-      @for (d of v.digits; track $index) {
-        <b>{{ d }}</b>
-      }
-    </div>
-    <div class="of">
-      <b>Vozík {{ v.carriageRight ? 'vpravo' : 'vľavo' }}</b>
-      @if (v.s.rep) {
-        <span>{{ v.s.title }} {{ v.op }} z {{ v.s.rep }}</span>
-      }
-      @if (v.p.qty > 1) {
-        <span>Kus {{ v.kus }} z {{ v.p.qty }}</span>
-      }
-    </div>
   </div>
   @if (setting()) {
     <form class="row set" (submit)="$event.preventDefault(); setCounter(counter.value)">
@@ -102,8 +89,8 @@
   <div class="todo" #todo>
     <div aria-live="polite">
       @for (c of v.cards; track $index) {
-        <div class="now" [class.do]="c.kind === 'do'" [class.miss]="c.kind === 'miss'">
-          <h3>{{ c.title }}</h3>
+        <div class="now" [class.note]="c.undoTo !== undefined">
+          <h3><app-row-text [text]="c.title" /></h3>
           @for (line of c.lines; track $index) {
             <p [class.sm]="line.small">{{ line.text }}</p>
           }
@@ -117,9 +104,7 @@
           @if (c.missed?.length) {
             <ul>
               @for (m of c.missed; track $index) {
-                <li>
-                  <span class="rc">{{ rc3(m.rc) }}</span> {{ m.t }}
-                </li>
+                <li><app-row-number [rc]="m.rc" /> {{ m.t }}</li>
               }
             </ul>
           }
@@ -138,10 +123,43 @@
       }
     </div>
     @if (v.next) {
-      <p class="nxt">{{ v.next }}</p>
+      <p class="nxt"><app-row-text [text]="v.next" /></p>
     }
   </div>
   <div class="ctl">
+    <div class="stepper">
+      <button type="button" aria-label="O riadok späť" [disabled]="v.downDisabled" (click)="down()">
+        <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 13h16" /></svg>
+      </button>
+      <div class="state">
+        <!-- the carriage is on the same side as at the machine -->
+        <svg
+          class="carriage"
+          viewBox="0 0 26 20"
+          role="img"
+          [class.right]="v.carriageRight"
+          [attr.aria-label]="'Vozík ' + (v.carriageRight ? 'vpravo' : 'vľavo')"
+        >
+          <rect class="body" x="1" y="4" width="24" height="15" rx="4" />
+          <rect class="grip" x="5" y="1" width="16" height="4.5" rx="2.2" />
+          <circle cx="13" cy="12" r="3.6" />
+        </svg>
+        <app-row-number class="dg" [rc]="v.rc" />
+      </div>
+      <button
+        type="button"
+        class="up"
+        [attr.aria-label]="v.up"
+        [disabled]="v.upDisabled"
+        (click)="up()"
+      >
+        @if (v.upIsRow) {
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 13h16M13 5v16" /></svg>
+        } @else {
+          {{ v.up }}
+        }
+      </button>
+    </div>
     <div class="jmp" role="group" aria-label="Posun o viac riadkov naraz">
       @for (n of [10, 20, 30]; track n) {
         <button
@@ -150,14 +168,10 @@
           [disabled]="v.jumpDisabled"
           (click)="jump(n)"
         >
-          +{{ n }}
+          <span>+{{ n }}</span>
         </button>
       }
     </div>
-    <button type="button" aria-label="O riadok späť" [disabled]="v.downDisabled" (click)="down()">
-      −1
-    </button>
-    <button type="button" class="up" [disabled]="v.upDisabled" (click)="up()">{{ v.up }}</button>
   </div>
 </div>
 <div class="kp" #picture></div>
