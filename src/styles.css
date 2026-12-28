@@ -1581,14 +1581,25 @@ td {
 #pletiem {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   height: max(560px, 100dvh);
 }
 .set .inp {
   width: 126px;
 }
 .kn-bar {
-  grid-column: 1 / -1;
+  grid-area: 1 / 1 / 2 / -1;
+}
+/* the title stays over the left half, the pieces are over the drawing */
+.kn-bar .bar-title {
+  flex: none;
+  width: calc(50% - 72px);
+  margin-right: auto;
+}
+.kn-bar h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .kn {
   padding: 14px 27.5px 0;
@@ -1619,13 +1630,14 @@ td {
 }
 /* the pieces, each with a ring that fills as it is knitted */
 .pcs {
-  grid-column: 1 / -1;
+  grid-area: 1 / 2;
+  align-self: center;
+  z-index: 7;
+  margin-right: 66px;
   display: flex;
   gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 7px 16px;
-  border-bottom: 1px solid var(--line);
 }
 .pcs button {
   flex: none;
@@ -1684,6 +1696,22 @@ td {
 .dial path {
   stroke: var(--accink);
   stroke-width: 2;
+}
+@media (max-width: 1100px) {
+  .pcs .wide-only {
+    display: none;
+  }
+}
+/* a narrow window: the pieces take room from the title */
+@media (min-width: 781px) and (max-width: 1000px) {
+  .kn-bar .bar-title {
+    width: 230px;
+  }
+  .pcs {
+    grid-column: 1 / -1;
+    justify-self: end;
+    max-width: calc(100% - 380px);
+  }
 }
 /* the sections of the piece, as long as they have rows */
 .parts {
@@ -2128,10 +2156,19 @@ td {
   .kn > * + * {
     margin-top: 14px;
   }
+  .kn-bar .bar-title {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
   .pcs {
     flex: none;
+    align-self: stretch;
+    z-index: auto;
     gap: 0;
-    padding-inline: 6px;
+    margin-right: 0;
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--line);
   }
   .pcs button {
     gap: 6px;
