@@ -782,8 +782,13 @@ label.f > span:first-child {
 .seg button:focus-visible {
   outline-offset: -3px;
 }
+/* the chosen one stays filled to its edges, the keyboard focus is shown around the whole row */
 .seg button[aria-pressed='true']:focus-visible {
-  outline-color: var(--accink);
+  outline: none;
+}
+.seg:has(button[aria-pressed='true']:focus-visible) {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
 }
 .two {
   display: grid;
