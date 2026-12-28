@@ -1,9 +1,10 @@
 /* The row counter used at the machine: where the knitter is and what comes next. */
-import { cap1, endText, intro, isRib, och, pl, rc3, swapText, table } from '../pattern';
+import { cap1, endText, intro, isRib, och, pl, swapText, table } from '../pattern';
 import type { Piece, Project, Section, compute } from '../pattern';
 import { edges } from '../instructions/drawing';
 import { decFor } from '../instructions/facts';
 import type { Progress } from '../store/docs';
+import { mark } from '../ui/row-number';
 
 type Result = ReturnType<typeof compute>;
 
@@ -89,8 +90,8 @@ export function leap(q: Position, rows: number): Leap | null {
 
 /** One card of the "what to do now" area. */
 export interface Card {
+  /** The counter states in it are marked, see RowText. */
   title: string;
-  kind: '' | 'do' | 'miss';
   lines: { text: string; small?: boolean }[];
   /** Numbered finishing steps. */
   steps?: string[];
@@ -101,9 +102,8 @@ export interface Card {
   undoTo?: number;
 }
 
-const card = (title: string, lines: string[], kind: Card['kind'] = ''): Card => ({
+const card = (title: string, lines: string[]): Card => ({
   title,
-  kind,
   lines: lines.map((text) => ({ text })),
 });
 
@@ -133,7 +133,7 @@ function shaping(st: Project, q: Position): Card | null {
   });
   if (/uberte/.test(text)) lines.push({ text: how.dec, small: true });
   else if (/pridajte/.test(text)) lines.push({ text: how.inc, small: true });
-  return { title: 'Pri stave ' + rc3(rc), kind: 'do', lines };
+  return { title: 'Pri stave ' + mark(rc), lines };
 }
 
 /** The cards for the current position and the line about what comes after. */
@@ -162,25 +162,19 @@ export function advice(
   const cards: Card[] = [];
   if (rc === s.rc0 && op > 1) {
     cards.push(
-      card(
-        `${s.title} ${op} z ${s.rep}`,
-        ['Všetky ihly sú v práci, počítadlo je na nule, vozík vpravo.'],
-        'do',
-      ),
+      card(`${s.title} ${op} z ${s.rep}`, [
+        'Všetky ihly sú v práci, počítadlo je na nule, vozík vpravo.',
+      ]),
     );
   } else if (rc === s.rc0) {
     const lines = (hem ? start.slice(0, -1) : start).map((text, j) => ({ text, small: j > 0 }));
-    cards.push({ title: 'Než začnete: ' + s.title, kind: 'do', lines });
+    cards.push({ title: 'Než začnete: ' + s.title, lines });
   }
   const shape = shaping(st, q);
   if (shape) cards.push(shape);
   if (hasFold(s) && rc === s.half) {
     cards.push(
-      card(
-        'Pri stave ' + rc3(rc),
-        ['Ďalší riadok upleťte čo najvoľnejšie. Vznikne prehyb lemu.'],
-        'do',
-      ),
+      card('Pri stave ' + mark(rc), ['Ďalší riadok upleťte čo najvoľnejšie. Vznikne prehyb lemu.']),
     );
   }
   if (rc === s.rc1) {
@@ -188,7 +182,7 @@ export function advice(
     let text = 'Pokračujte časťou ' + after + '.';
     if (hem) text = start[start.length - 1];
     else if (s.end) text = endText(s);
-    cards.push(card('Koniec časti ' + s.title, [text], 'do'));
+    cards.push(card('Koniec časti ' + s.title, [text]));
   }
 
   /* a double hem has its fold half way */
@@ -205,7 +199,7 @@ export function advice(
   }
 
   let next = '';
-  if (following) next = `Potom pri stave ${rc3(following.rc)}: ${following.t}.`;
+  if (following) next = `Potom pri stave ${mark(following.rc)}: ${following.t}.`;
   else if (busy && left) {
     const what = hem ? (rib ? 'patent' : 'lem') : 'rovno';
     const until = fold ? ' po prehyb.' : ' po koniec časti.';
@@ -218,9 +212,8 @@ export function advice(
     const rest = miss.length - shown.length;
     cards.unshift({
       title:
-        `Posunuté z ${rc3(jumped.from)} na ${rc3(jumped.to)}` +
+        `Posunuté z ${mark(jumped.from)} na ${mark(jumped.to)}` +
         (jumped.short ? ', tam sa časť končí' : ''),
-      kind: miss.length ? 'miss' : '',
       lines: miss.length ? [{ text: 'Cestou bolo treba urobiť:' }] : [],
       missed: shown,
       more: rest ? `a ešte ${pl(rest, 'úprava', 'úpravy', 'úprav')}, nájdete ich v návode.` : '',

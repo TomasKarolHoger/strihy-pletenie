@@ -16,6 +16,8 @@
   --over: #f4f2f8;
   --field: #ffffff;
   --soft: #f1eefa;
+  --quiet: #f5f4f7;
+  --tray: #efedf5;
   --acc: #6650a4;
   --accink: #ffffff;
   --bad: #b3261e;
@@ -44,6 +46,9 @@
     --over: light-dark(#f4f2f8, #262336);
     --field: light-dark(#ffffff, #1a1924);
     --soft: light-dark(#f1eefa, #262336);
+    /* a card that is only a note, and the area around the counter */
+    --quiet: light-dark(#f5f4f7, #1f1d27);
+    --tray: light-dark(#efedf5, #2a2735);
     --acc: light-dark(#6650a4, #c3b3f5);
     --accink: light-dark(#ffffff, #211543);
     --bad: light-dark(#b3261e, #ffb4ab);
@@ -1172,12 +1177,15 @@ details.in > summary {
   font-weight: 700;
 }
 .pic .bd {
-  fill: var(--dial);
+  fill: var(--field);
+  stroke: var(--edge);
+}
+.pic .bl {
+  stroke: var(--line);
 }
 .pic .bt {
-  fill: #fff;
+  fill: var(--ink);
   font-size: 16px;
-  letter-spacing: 1px;
 }
 .pic .ld {
   fill: none;
@@ -1449,20 +1457,32 @@ details.in > summary {
 .st .swap .lft {
   grid-column: 3;
 }
+/* a state of the row counter: three windows with the digits exactly in the middle */
 .rc {
-  font: 700 17px/30px var(--num);
-  letter-spacing: 0.06em;
-  background: var(--dial);
-  color: #fff;
-  border-radius: 4.5px;
-  padding: 0 7px 0 8px;
-  display: inline-block;
+  display: inline-flex;
+  height: 26px;
+  margin-block: -3px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--ink);
+  font: 600 16px/1 var(--num);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rc i {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  font-style: normal;
+}
+.rc i + i {
+  box-shadow: inset 1px 0 var(--line);
 }
 .rc.lt {
-  background: transparent;
+  border-color: var(--line);
   color: var(--mut);
-  box-shadow: inset 0 0 0 1px var(--steel2);
 }
 .rng {
   display: flex;
@@ -1763,34 +1783,6 @@ td {
   height: 100%;
   background: var(--acc);
 }
-.cnt {
-  display: flex;
-  align-items: center;
-  gap: 14px 23px;
-  flex-wrap: wrap;
-}
-.dg {
-  display: flex;
-}
-.dg b {
-  font: 300 clamp(80px, 9vw, 136px)/1 var(--num);
-  letter-spacing: -0.04em;
-  width: 0.62em;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.of {
-  flex: 1 1 149.5px;
-  font-size: 16px;
-  line-height: 1.35;
-  color: var(--mut);
-}
-.of b {
-  display: block;
-  color: var(--ink);
-  font-size: 27.5px;
-  line-height: 1.2;
-}
 .now {
   border-radius: 11.5px;
   padding: 16px 20.5px;
@@ -1799,13 +1791,11 @@ td {
 .now + .now {
   margin-top: 11.5px;
 }
-.now.do {
-  box-shadow: inset 0 0 0 1px var(--steel2);
-}
 .now h3 {
   font-size: 16px;
   font-weight: 600;
-  margin-bottom: 6px;
+  line-height: 1.65;
+  margin-bottom: 4px;
 }
 .now p {
   margin: 0 0 7px;
@@ -1840,9 +1830,8 @@ td {
 .now ul .rc {
   margin-right: 7px;
 }
-.now.miss {
-  background: var(--bg);
-  box-shadow: inset 0 0 0 2px var(--acc);
+.now.note {
+  background: var(--quiet);
 }
 .now .btn {
   background: var(--field);
@@ -1851,50 +1840,146 @@ td {
 .nxt {
   margin: 0;
   font-size: 17px;
+  line-height: 1.65;
   max-width: 60ch;
 }
+/* the counter with its buttons, always at the bottom */
 .ctl {
-  display: grid;
-  grid-template-columns: 96.5px minmax(0, 1fr);
-  gap: 11.5px;
   flex: none;
   position: sticky;
   bottom: 0;
   background: var(--bg);
-  padding: 0 0 16px;
+  padding: 0 0 5px;
   box-shadow:
     -8px 0 var(--bg),
     8px 0 var(--bg);
 }
 .ctl button {
-  min-height: 96.5px;
-  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 11px;
+  background: none;
   font-weight: 700;
-  font-size: 30px;
-  line-height: 1.1;
-  border: 1px solid var(--line);
-  background: var(--field);
 }
-.ctl .up {
+.stepper {
+  display: grid;
+  grid-template-columns: 88px minmax(max-content, 1fr) auto;
+  align-items: center;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--tray);
+}
+.stepper button {
+  min-height: 60px;
+}
+.stepper button > svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.stepper .up {
+  min-width: 88px;
+  max-width: 190px;
+  padding: 0 10px;
   background: var(--acc);
-  border-color: var(--acc);
   color: var(--accink);
+  font-size: 16px;
+  line-height: 1.2;
 }
-.ctl .up:active:enabled {
+.ctl button:active:enabled {
   transform: translateY(2px);
+}
+/* the counter stays in the middle, the carriage is on its left or right */
+.state {
+  position: relative;
+  justify-self: center;
+  margin-inline: 38px;
+}
+.state .rc {
+  height: 44px;
+  margin: 0;
+  border-radius: 10px;
+  font-size: 30px;
+}
+.state .rc i {
+  width: 33px;
+}
+.carriage {
+  position: absolute;
+  top: calc(50% - 10px);
+  right: calc(100% + 12px);
+  width: 26px;
+}
+.carriage.right {
+  right: auto;
+  left: calc(100% + 12px);
+}
+.carriage .body {
+  fill: var(--acc);
+}
+.carriage .grip {
+  fill: var(--dial);
+}
+.carriage circle {
+  fill: var(--tray);
 }
 .jmp {
-  grid-column: 1/-1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 11.5px;
+  margin-top: 2px;
 }
-.ctl .jmp button {
-  min-height: 62px;
-  font-size: 24px;
+.jmp button {
+  min-height: 44px;
+  color: var(--acc);
+  font-size: 21px;
 }
-.ctl .jmp button:active:enabled {
-  transform: translateY(2px);
+/* a finger leaves the hover behind, so only for a pointer */
+@media (hover: hover) {
+  .stepper button:not(.up):hover:enabled {
+    background: var(--steel);
+  }
+  .jmp button:hover:enabled {
+    background: var(--over);
+  }
+}
+/* the space above and under the letters is not counted, so they are centred by their look */
+.rc b,
+.jmp span {
+  font-weight: inherit;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+/* a narrow panel, on a phone or in a small window */
+@media (max-width: 1000px) {
+  .stepper {
+    grid-template-columns: 66px minmax(max-content, 1fr) auto;
+  }
+  .stepper .up {
+    min-width: 66px;
+    max-width: 116px;
+    padding-inline: 6px;
+    font-size: 15px;
+  }
+  .state {
+    margin-inline: 34px;
+  }
+  .state .rc {
+    height: 42px;
+    font-size: 27px;
+  }
+  .state .rc i {
+    width: 29px;
+  }
+  .carriage {
+    right: calc(100% + 6px);
+  }
+  .carriage.right {
+    left: calc(100% + 6px);
+  }
 }
 
 /* a low window: more of its height is left for what to do */
@@ -1902,14 +1987,8 @@ td {
   .kn {
     gap: 12px;
   }
-  .dg b {
-    font-size: 80px;
-  }
-  .ctl button {
-    min-height: 72px;
-  }
-  .ctl .jmp button {
-    min-height: 48px;
+  .now {
+    padding-block: 13px;
   }
 }
 
@@ -2178,13 +2257,6 @@ td {
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .ctl .jmp button {
-    min-height: 50px;
-    font-size: 21px;
-  }
-  .ctl > button {
-    min-height: 80px;
-  }
   .kp {
     order: 1;
     min-height: 414px;
@@ -2193,21 +2265,12 @@ td {
   .ctl {
     order: 2;
     margin-top: auto;
-    padding-block: 11.5px 16px;
+    padding-block: 11.5px 6px;
     padding-inline: 18.5px;
     margin-inline: 0 !important;
   }
   .kn details {
     order: 0;
-  }
-  .dg b {
-    font-size: 96px;
-  }
-  .of {
-    flex: 1 1 110px;
-  }
-  .of b {
-    font-size: 23px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -2347,14 +2410,20 @@ td {
   white-space: nowrap;
 }
 #tlac .rc {
-  font: 700 11.5pt/1.35 var(--num);
-  border: 1.2px solid #222;
+  height: 16pt;
+  margin-block: 0;
+  border-color: #222;
   border-radius: 3px;
-  padding: 0 4px;
   background: #fff;
   color: #111;
+  font-size: 11.5pt;
+}
+#tlac .rc i {
+  width: 11pt;
+}
+#tlac .rc i + i {
   box-shadow: none;
-  align-self: start;
+  border-left: 1px solid #ccc;
 }
 #tlac .rc.lt {
   border-color: #aaa;
@@ -2401,12 +2470,15 @@ td {
   font-weight: 700;
 }
 #tlac svg .bd {
-  fill: #222;
+  fill: #fff;
+  stroke: #222;
+}
+#tlac svg .bl {
+  stroke: #ccc;
 }
 #tlac svg .bt {
-  fill: #fff;
+  fill: #111;
   font-size: 16px;
-  letter-spacing: 1px;
 }
 #tlac svg .ld {
   fill: none;

@@ -111,7 +111,7 @@ describe('input screen', () => {
     await settle();
     expect(counter()).not.toBe(start);
     expect(localStorage.getItem(STORAGE_KEY)).toContain('"rc":1');
-    button('−1').click();
+    button('O riadok späť').click();
     await settle();
     expect(counter()).toBe(start);
     button('+10').click();

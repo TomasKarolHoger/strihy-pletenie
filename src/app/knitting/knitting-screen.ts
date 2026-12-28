@@ -19,6 +19,7 @@ import { Workspace } from '../store/workspace';
 import type { Progress } from '../store/docs';
 import { Icon } from '../ui/icon';
 import { Menu } from '../ui/menu';
+import { RowNumber, RowText } from '../ui/row-number';
 import { advice, back, forward, hasWork, leap, position, unit } from './counter';
 import type { Leap } from './counter';
 
@@ -29,7 +30,7 @@ const TOP = 12;
 /** The row counter used while knitting. */
 @Component({
   selector: 'app-knitting',
-  imports: [Icon, Menu, RouterLink],
+  imports: [Icon, Menu, RouterLink, RowNumber, RowText],
   host: {
     id: 'pletiem',
     '(document:keydown)': 'key($event)',
@@ -88,9 +89,9 @@ export class KnittingScreen {
         const share = q.done || j < i ? 1 : now ? part : 0;
         return { title: x.title, rows: rows * (x.rep || 1), now, share };
       }),
-      digits: [...rc3(rc)],
       carriageRight: this.carriageRight(),
       up,
+      upIsRow: !q.done && rc < s.rc1,
       upDisabled: q.done && !otherPiece,
       downDisabled: !q.done && rc === s.rc0 && i === 0 && op === 1 && q.kus === 1,
       jumpDisabled: q.done || rc >= s.rc1,

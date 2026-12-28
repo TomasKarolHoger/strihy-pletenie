@@ -9,7 +9,7 @@ type Result = ReturnType<typeof compute>;
 
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const chip = (rc: number, light?: boolean) =>
-  `<span class="rc${light ? ' lt' : ''}">${rc3(rc)}</span>`;
+  `<span class="rc${light ? ' lt' : ''}">${[...rc3(rc)].map((d) => `<i><b>${d}</b></i>`).join('')}</span>`;
 const range = (a: number, b: number, light?: boolean) =>
   `<span class="rng">${chip(a, light)}${b !== a ? '–' + chip(b, light) : ''}</span>`;
 const paragraphs = (lines: string[], cls = '') =>
