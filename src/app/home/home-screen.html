@@ -33,7 +33,7 @@
 
   <ul class="cards">
     @for (c of cards(); track c.id) {
-      <li [class.on]="c.id === preview()?.id">
+      <li [class.on]="several() && c.id === preview()?.id">
         <button
           type="button"
           class="card"

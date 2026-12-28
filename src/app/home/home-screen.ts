@@ -73,6 +73,8 @@ export class HomeScreen {
     const wanted = this.search().trim().toLocaleLowerCase('sk');
     return this.all().filter((c) => c.name.toLocaleLowerCase('sk').includes(wanted));
   });
+  /** With a single project there is nothing to tell apart, so none is marked. */
+  readonly several = computed(() => this.store.projects().length > 1);
   /** The project shown beside the list: the chosen one, else the last one used. */
   readonly preview = computed(() => {
     const all = this.store.projects();
