@@ -1581,7 +1581,7 @@ td {
 #pletiem {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   height: max(560px, 100dvh);
 }
 .set .inp {
@@ -1617,32 +1617,115 @@ td {
   position: absolute;
   inset: 0;
 }
-.kn .pt {
-  padding: 0 0 12px;
-  margin: 0 -10px -12px;
-  background: none;
-}
-.sx {
+/* the pieces, each with a ring that fills as it is knitted */
+.pcs {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 7px 16px;
+  border-bottom: 1px solid var(--line);
 }
-.sx button {
-  min-height: 50.5px;
-  border: 1px solid var(--line);
-  background: var(--field);
+.pcs button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 11px;
+  border: 0;
   border-radius: 8px;
-  padding: 0 17px;
-  font-weight: 600;
-}
-.sx button[aria-current='true'] {
-  background: var(--sel);
-  color: var(--accink);
-  border-color: var(--sel);
-}
-.sx button.ok {
+  background: none;
   color: var(--mut);
-  text-decoration: line-through;
+  font-weight: 600;
+  line-height: 22px;
+}
+.pcs button:hover {
+  background: var(--over);
+  color: var(--ink);
+}
+.pcs button[aria-selected='true'] {
+  background: var(--soft);
+  color: var(--ink);
+}
+.pcs button:focus-visible {
+  outline-offset: -3px;
+}
+/* half a pixel lower, so the capitals share their centre with the ring */
+.pcs button > span {
+  padding-top: 1px;
+}
+.pcs small {
+  margin-left: 3px;
+  line-height: 1;
+  font-weight: 500;
+}
+.dial {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--steel2);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dial .on {
+  stroke: var(--acc);
+  stroke-linecap: butt;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+.dial .full {
+  fill: var(--acc);
+  stroke: none;
+}
+.dial path {
+  stroke: var(--accink);
+  stroke-width: 2;
+}
+/* the sections of the piece, as long as they have rows */
+.parts {
+  display: flex;
+  gap: 5px;
+}
+.parts button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 6px 0 0;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.parts button[aria-current='true'],
+.parts button:hover {
+  color: var(--ink);
+}
+.parts small {
+  margin-left: 3px;
+  font-weight: 500;
+  color: var(--mut);
+}
+.fill {
+  display: block;
+  height: 10px;
+  margin-bottom: 6px;
+  border-radius: 5px;
+  background: var(--steel);
+  overflow: hidden;
+}
+.parts button:hover .fill {
+  background: var(--steel2);
+}
+.fill i {
+  display: block;
+  height: 100%;
+  background: var(--acc);
 }
 .cnt {
   display: flex;
@@ -2045,20 +2128,22 @@ td {
   .kn > * + * {
     margin-top: 14px;
   }
-  .kn .pt {
-    margin-inline: 7px;
-    margin-top: 12px;
+  .pcs {
+    flex: none;
+    gap: 0;
+    padding-inline: 6px;
   }
-  /* one line each, so the counter and what to do fit above the buttons */
-  .sx {
-    flex-wrap: nowrap;
+  .pcs button {
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+  .parts {
+    flex: none;
+    gap: 9px;
+    padding-top: 8px;
     overflow-x: auto;
-    flex: none;
     scrollbar-width: none;
-  }
-  .sx button {
-    flex: none;
-    min-height: 44px;
   }
   .ctl .jmp button {
     min-height: 50px;

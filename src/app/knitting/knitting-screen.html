@@ -4,46 +4,68 @@
     ><app-icon name="arrow-left"
   /></a>
   <div class="bar-title">
-    <h1>{{ v.p.name }}</h1>
-    <span>{{ store.title() }}, riadok {{ rc3(v.rc) }} z {{ rc3(v.s.rc1) }}</span>
+    <h1>{{ store.title() }}</h1>
+    <span role="status">{{ store.status() }}</span>
   </div>
   <app-menu label="Možnosti pletenia">
     <button type="button" (click)="openSetting()">Nastaviť počítadlo</button>
     <button type="button" (click)="restart()">Diel od začiatku</button>
   </app-menu>
 </header>
-<div class="kn">
-  <div class="pt" role="tablist" aria-label="Diely" (keydown)="moveTab($event)">
-    @for (p of v.pieces; track p.id) {
-      <button
-        type="button"
-        role="tab"
-        [class.ok]="p.done"
-        [attr.aria-selected]="p.id === v.p.id"
-        [tabindex]="p.id === v.p.id ? 0 : -1"
-        (click)="show(p.id)"
-      >
-        {{ p.name }}
+<div class="pcs" role="tablist" aria-label="Diely" (keydown)="moveTab($event)">
+  @for (p of v.pieces; track p.id) {
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-label]="p.label"
+      [attr.aria-selected]="p.id === v.p.id"
+      [tabindex]="p.id === v.p.id ? 0 : -1"
+      (click)="show(p.id)"
+    >
+      <svg class="dial" viewBox="0 0 22 22" aria-hidden="true">
+        @if (p.done) {
+          <circle class="full" cx="11" cy="11" r="11" />
+          <path d="m6.5 11.5 3 3 6-7" />
+        } @else {
+          <circle cx="11" cy="11" r="9.5" />
+          <circle
+            class="on"
+            cx="11"
+            cy="11"
+            r="9.5"
+            pathLength="100"
+            [attr.stroke-dasharray]="p.share * 100 + ' 100'"
+          />
+        }
+      </svg>
+      <span
+        >{{ p.short }}<span class="wide-only">{{ p.rest }}</span>
         @if (p.qty > 1) {
           <small>{{ p.qty }}×</small>
         }
+      </span>
+    </button>
+  }
+</div>
+<div class="kn">
+  <div class="parts" role="group" aria-label="Časti dielu">
+    @for (s of v.sections; track $index; let j = $index) {
+      <button
+        type="button"
+        [style.flex-grow]="s.rows"
+        [attr.aria-current]="s.now ? 'true' : null"
+        (click)="openSection(j)"
+      >
+        <i class="fill"><i [style.width.%]="s.share * 100"></i></i>
+        <span
+          >{{ s.title }}
+          @if (s.now) {
+            <small>{{ rc3(v.rc) }} z {{ rc3(v.s.rc1) }}</small>
+          }
+        </span>
       </button>
     }
   </div>
-  @if (v.p.secs.length > 1) {
-    <div class="sx" role="group" aria-label="Časti dielu">
-      @for (s of v.p.secs; track $index; let j = $index) {
-        <button
-          type="button"
-          [class.ok]="v.done || j < v.i"
-          [attr.aria-current]="j === v.i && !v.done ? 'true' : null"
-          (click)="openSection(j)"
-        >
-          {{ s.title }}
-        </button>
-      }
-    </div>
-  }
   <div class="cnt">
     <div class="dg" role="img" [attr.aria-label]="'Stav počítadla ' + v.rc">
       @for (d of v.digits; track $index) {
@@ -51,10 +73,12 @@
       }
     </div>
     <div class="of">
-      <b>Vozík {{ v.carriageRight ? 'vpravo' : 'vľavo' }}</b
-      >{{ v.s.title }}{{ v.s.rep ? ' ' + v.op + ' z ' + v.s.rep : '' }} končí pri {{ rc3(v.s.rc1) }}
+      <b>Vozík {{ v.carriageRight ? 'vpravo' : 'vľavo' }}</b>
+      @if (v.s.rep) {
+        <span>{{ v.s.title }} {{ v.op }} z {{ v.s.rep }}</span>
+      }
       @if (v.p.qty > 1) {
-        <br />Kus {{ v.kus }} z {{ v.p.qty }}
+        <span>Kus {{ v.kus }} z {{ v.p.qty }}</span>
       }
     </div>
   </div>

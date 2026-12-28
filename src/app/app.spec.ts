@@ -188,7 +188,7 @@ describe('input screen', () => {
       return [i, rc];
     };
     const before = place();
-    await click(page.querySelectorAll('.sx button')[1]);
+    await click(page.querySelectorAll('.parts button')[1]);
     expect(place()).not.toEqual(before);
     await click(button('Vrátiť späť'));
     expect(place()).toEqual(before);
