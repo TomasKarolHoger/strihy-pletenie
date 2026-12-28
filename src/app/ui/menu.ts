@@ -29,6 +29,8 @@ export class Menu {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   outside(event: Event) {
+    /* an open menu stays, so that feedback can be given about it too */
+    if ((event.target as Element).closest?.('[appFeedbackButton]')) return;
     if (!event.composedPath().includes(this.element)) this.open.set(false);
   }
 

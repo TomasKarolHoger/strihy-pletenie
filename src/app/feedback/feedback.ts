@@ -1,0 +1,158 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { Prefs } from '../store/prefs';
+import { Workspace } from '../store/workspace';
+import { Dictation } from './dictation';
+import { describe, pathOf, placeOf } from './marking';
+import { Postbox } from './postbox';
+import type { FeedbackDetails } from './postbox';
+import { takeSnapshot } from './snapshot';
+import type { Snapshot } from './snapshot';
+
+/** Nothing, choosing a thing, writing about it, or answering a reply of the author. */
+export type FeedbackMode = 'off' | 'pick' | 'write' | 'reply';
+
+/* the text has to go even when the picture does not succeed */
+const PICTURE_TIMEOUT = 10_000;
+/* the draft of a new item; a draft of a reply is under the id of its item */
+const NEW = '';
+
+const device = () =>
+  [
+    matchMedia('(pointer: coarse)').matches ? 'dotyk' : 'myš',
+    `${innerWidth} × ${innerHeight}`,
+    navigator.userAgent,
+  ].join(', ');
+
+/** Giving feedback about any thing on the screen. */
+@Injectable({ providedIn: 'root' })
+export class Feedback {
+  private readonly postbox = inject(Postbox);
+  private readonly dictation = inject(Dictation);
+  private readonly store = inject(Workspace);
+  private readonly prefs = inject(Prefs);
+  private readonly router = inject(Router);
+
+  readonly mode = signal<FeedbackMode>('off');
+  readonly thing = signal<Element | null>(null);
+  private readonly answered = signal(NEW);
+  private readonly drafts = signal<Record<string, string>>({});
+  /** What is written now. It is not lost when the screen is left before sending. */
+  readonly text = computed(() => this.drafts()[this.answered()] ?? '');
+  readonly canSend = computed(() => !!this.text().trim());
+  private about: ({ where: string } & FeedbackDetails) | null = null;
+  private snapshot: Promise<Snapshot | null> = Promise.resolve(null);
+
+  start() {
+    this.dictation.stop();
+    /* it would cover a part of the app */
+    this.store.dismiss();
+    this.answered.set(NEW);
+    this.thing.set(null);
+    this.mode.set('pick');
+  }
+
+  mark(thing: Element) {
+    const url = this.router.url;
+    this.thing.set(thing);
+    this.about = {
+      where: placeOf(url, this.store, thing),
+      what: describe(thing),
+      path: pathOf(thing),
+      address: url,
+      device: device(),
+    };
+    this.mode.set('write');
+  }
+
+  /** Takes the picture for the message, once the marked thing is in sight. */
+  capture() {
+    const thing = this.thing();
+    if (!thing || this.mode() !== 'write') return;
+    this.snapshot = takeSnapshot(thing, this.prefs.isDark()).catch(() => null);
+  }
+
+  answer(id: string, card: Element) {
+    this.dictation.stop();
+    this.answered.set(id);
+    this.thing.set(card);
+    this.mode.set('reply');
+  }
+
+  list() {
+    this.close();
+    void this.router.navigateByUrl('/pripomienky');
+  }
+
+  write(text: string) {
+    this.drafts.update((all) => ({ ...all, [this.answered()]: text }));
+  }
+
+  dictate() {
+    if (this.dictation.listening()) {
+      this.dictation.stop();
+      return;
+    }
+    this.dictation.start(
+      this.text(),
+      (text) => this.write(text),
+      (message) => this.store.notify(message),
+    );
+  }
+
+  /** Leaves the mode. The text stays as a draft, for the case that it was not meant so. */
+  close() {
+    this.dictation.stop();
+    this.mode.set('off');
+    this.thing.set(null);
+  }
+
+  cancel() {
+    const [mode, thing, text, key] = [this.mode(), this.thing(), this.text(), this.answered()];
+    this.close();
+    if (!text.trim()) return;
+    this.drafts.update((all) => ({ ...all, [key]: '' }));
+    this.store.notify('Pripomienka je zrušená.', () => {
+      this.answered.set(key);
+      this.write(text);
+      this.thing.set(thing);
+      this.mode.set(mode);
+    });
+  }
+
+  async send() {
+    const text = this.text().trim();
+    if (!text) return;
+    const id = this.answered();
+    const reply = this.mode() === 'reply';
+    const { about, snapshot } = this;
+    this.write('');
+    this.close();
+    if (reply) {
+      this.postbox.reply(id, text);
+      await this.deliver(id);
+      return;
+    }
+    if (!about) return;
+    const { where, ...details } = about;
+    const added = this.postbox.add({ where, text, thumb: '', details });
+    this.store.notify('Odosiela sa…');
+    const late = new Promise<null>((resolve) => setTimeout(() => resolve(null), PICTURE_TIMEOUT));
+    const picture = await Promise.race([snapshot, late]);
+    if (picture) await this.postbox.illustrate(added, picture.picture, picture.thumb);
+    await this.deliver(added);
+  }
+
+  private async deliver(id: string) {
+    const show = () => void this.router.navigateByUrl('/pripomienky');
+    this.store.notify('Odosiela sa…');
+    await this.postbox.sync();
+    const listed = this.router.url === '/pripomienky';
+    const tell = (message: string) =>
+      this.store.notify(message, listed ? undefined : show, 'Zobraziť');
+    if (this.postbox.delivered(id)) tell('Ďakujeme, odoslané.');
+    else if (this.postbox.trouble() !== 'offline') tell('Uložené, zatiaľ iba v tomto zariadení.');
+    else if (navigator.onLine === false) tell('Uložené. Odošle sa, keď bude internet.');
+    else tell('Uložené. Odošle sa neskôr samo.');
+  }
+}

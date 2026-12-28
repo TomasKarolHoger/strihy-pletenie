@@ -7,6 +7,12 @@
       "options": {
         "parser": "angular"
       }
+    },
+    {
+      "files": "*.gs",
+      "options": {
+        "parser": "babel"
+      }
     }
   ]
 }

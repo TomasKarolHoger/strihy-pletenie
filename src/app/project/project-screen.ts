@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, computed, inject, input, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { FeedbackButton } from '../feedback/feedback-button';
 import { InputScreen, PARTS } from '../input/input-screen';
 import { InstructionsScreen } from '../instructions/instructions-screen';
 import { paper, printPaper } from '../instructions/paper';
@@ -13,7 +14,7 @@ import { Menu } from '../ui/menu';
 /** One project: what was entered and the instructions, side by side on a wide screen. */
 @Component({
   selector: 'app-project',
-  imports: [AppValue, Icon, InputScreen, InstructionsScreen, Menu, RouterLink],
+  imports: [AppValue, FeedbackButton, Icon, InputScreen, InstructionsScreen, Menu, RouterLink],
   templateUrl: './project-screen.html',
 })
 export class ProjectScreen {

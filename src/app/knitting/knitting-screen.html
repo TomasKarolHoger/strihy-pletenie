@@ -8,6 +8,7 @@
     <!-- saving is automatic, so only a failure is worth a word here -->
     <span role="status">{{ store.failed() ? store.status() : '' }}</span>
   </div>
+  <button appFeedbackButton></button>
   <app-menu label="Možnosti pletenia">
     <button type="button" (click)="openSetting()">Nastaviť počítadlo</button>
     <button type="button" (click)="restart()">Diel od začiatku</button>

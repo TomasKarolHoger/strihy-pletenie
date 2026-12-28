@@ -1,0 +1,66 @@
+@if (feedback.mode() === 'pick') {
+  <div class="fb-strip" role="status">
+    <span>Ťuknite na to, čo myslíte</span>
+    <button type="button" class="fb-list" (click)="feedback.list()">Zoznam</button>
+    <button type="button" class="icb fb-x" aria-label="Zrušiť" (click)="feedback.cancel()">
+      <app-icon name="close" />
+    </button>
+  </div>
+}
+@if (frame(); as f) {
+  <div
+    class="fb-frame"
+    [class.line-only]="feedback.mode() === 'reply'"
+    [style.left.px]="f.x"
+    [style.top.px]="f.y"
+    [style.width.px]="f.w"
+    [style.height.px]="f.h"
+  ></div>
+}
+@if (writing()) {
+  <form
+    #line
+    class="fb-line"
+    [style.bottom.px]="keyboard()"
+    (submit)="$event.preventDefault(); feedback.send()"
+  >
+    <button type="button" class="icb fb-x" aria-label="Zrušiť" (click)="feedback.cancel()">
+      <app-icon name="close" />
+    </button>
+    <div class="fb-field">
+      <label>
+        @if (dictation.listening()) {
+          <small role="status">Počúvam</small>
+        }
+        <textarea
+          #field
+          rows="1"
+          maxlength="4000"
+          [attr.aria-label]="hint()"
+          [placeholder]="dictation.listening() ? '' : hint()"
+          [value]="feedback.text()"
+          (input)="type(field.value)"
+          (keydown.enter)="enter($event)"
+        ></textarea>
+      </label>
+      @if (dictation.supported) {
+        <button
+          type="button"
+          class="fb-mic"
+          [class.on]="dictation.listening()"
+          [attr.aria-label]="dictation.listening() ? 'Zastaviť diktovanie' : 'Diktovať'"
+          (click)="feedback.dictate()"
+        >
+          @if (dictation.listening()) {
+            <i></i>
+          } @else {
+            <app-icon name="voice" />
+          }
+        </button>
+      }
+    </div>
+    <button type="submit" class="fb-send" aria-label="Odoslať" [disabled]="!feedback.canSend()">
+      <app-icon name="send-one" />
+    </button>
+  </form>
+}

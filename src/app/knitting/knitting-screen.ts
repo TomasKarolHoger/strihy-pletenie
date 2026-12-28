@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FeedbackButton } from '../feedback/feedback-button';
 import { rc3 } from '../pattern';
 import { pic } from '../instructions/drawing';
 import { pieceShare } from '../store/progress';
@@ -30,7 +31,7 @@ const TOP = 12;
 /** The row counter used while knitting. */
 @Component({
   selector: 'app-knitting',
-  imports: [Icon, Menu, RouterLink, RowNumber, RowText],
+  imports: [FeedbackButton, Icon, Menu, RouterLink, RowNumber, RowText],
   host: {
     id: 'pletiem',
     '(document:keydown)': 'key($event)',

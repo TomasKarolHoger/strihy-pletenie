@@ -39,6 +39,11 @@ export interface Swatch {
   data: SwatchData;
 }
 
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
+
 /** The open project, kept so that a reload continues where the user was. */
 interface Saved {
   id: string | null;
@@ -184,8 +189,8 @@ export class Workspace {
       .sort((a, b) => a.name.localeCompare(b.name, 'sk')),
   );
   readonly toast = signal('');
-  /** Takes back what the toast tells about, when that is possible. */
-  readonly toastUndo = signal<(() => void) | null>(null);
+  /** What can be done about the message of the toast, most often taking a change back. */
+  readonly toastAction = signal<ToastAction | null>(null);
   private readonly chosenPiece = signal(this.initial.state.piece);
   readonly result = computed(() => compute(effective(this.project())));
   /** Knitting progress of the pieces of the open project. */
@@ -324,7 +329,7 @@ export class Workspace {
   private show(state: Saved) {
     clearTimeout(this.saveTimer);
     /* what could be taken back belonged to the project shown before */
-    if (this.toastUndo()) this.dismiss();
+    if (this.toastAction()) this.dismiss();
     this.history.set([]);
     this.lastTag = '';
     this.dirty.set(false);
@@ -420,24 +425,24 @@ export class Workspace {
     this.notify(`Začali ste nový projekt. Ten predošlý („${old}“) nájdete v Projektoch.`);
   }
 
-  notify(message: string, undo?: () => void) {
+  notify(message: string, run?: () => void, label = 'Vrátiť späť') {
     this.toast.set(message);
-    this.toastUndo.set(undo ?? null);
+    this.toastAction.set(run ? { label, run } : null);
     clearTimeout(this.toastTimer);
     /* time enough to notice a mistake and reach the button */
-    this.toastTimer = setTimeout(() => this.dismiss(), undo ? 8000 : 4200);
+    this.toastTimer = setTimeout(() => this.dismiss(), run ? 8000 : 4200);
   }
 
   dismiss() {
     clearTimeout(this.toastTimer);
     this.toast.set('');
-    this.toastUndo.set(null);
+    this.toastAction.set(null);
   }
 
-  undoToast() {
-    const undo = this.toastUndo();
+  runToast() {
+    const action = this.toastAction();
     this.dismiss();
-    undo?.();
+    action?.run();
   }
 
   /** Changes a copy of the project. Quick changes with the same tag are one undo step. */
