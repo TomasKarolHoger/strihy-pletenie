@@ -108,7 +108,7 @@ describe('feedback', () => {
     expect(calls[0].item).toMatchObject({
       text: 'Toto je dlhé.',
       where: 'Pomoc',
-      what: 'Nadpis: Ako sa to počíta',
+      what: 'Nadpis: Ako odmerať vzorku',
       address: '/pomoc',
     });
   });
