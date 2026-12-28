@@ -11,6 +11,9 @@
   --side: #f9f8fc;
   --stage: #faf9fd;
   --line: #e8e5f0;
+  --edge: #bdb7cc;
+  --edge2: #a59db8;
+  --over: #f4f2f8;
   --field: #ffffff;
   --soft: #f1eefa;
   --acc: #6650a4;
@@ -35,6 +38,10 @@
     --side: light-dark(#f9f8fc, #17161f);
     --stage: light-dark(#faf9fd, #1a1924);
     --line: light-dark(#e8e5f0, #2d2b3a);
+    /* the edge of a button, stronger than the lines between things, and what it is like under the pointer */
+    --edge: light-dark(#bdb7cc, #55516b);
+    --edge2: light-dark(#a59db8, #77728f);
+    --over: light-dark(#f4f2f8, #262336);
     --field: light-dark(#ffffff, #1a1924);
     --soft: light-dark(#f1eefa, #262336);
     --acc: light-dark(#6650a4, #c3b3f5);
@@ -356,9 +363,6 @@ button.btn {
 }
 .btn.big {
   padding: 0 24px;
-}
-.btn.ghost {
-  border-color: transparent;
 }
 
 /* projekty: the list, and on a wide screen the preview beside it */
@@ -936,25 +940,26 @@ select,
 .btn {
   min-height: 50.5px;
   border-radius: 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   background: var(--field);
+  box-shadow: 0 1px 2px #18181f14;
   font-weight: 600;
   padding: 0 16px;
 }
-.btn:hover:enabled {
-  background: var(--soft);
+.btn:hover:not(:disabled) {
+  background: var(--over);
+  border-color: var(--edge2);
+}
+.btn.ghost,
+.btn.ghost:hover:not(:disabled) {
+  border-color: transparent;
+  box-shadow: none;
 }
 .btn.pri,
-.btn.pri:hover {
+.btn.pri:hover:not(:disabled) {
   background: var(--acc);
   border-color: var(--acc);
   color: var(--accink);
-}
-.btn.tonal,
-.btn.tonal:hover:enabled {
-  background: var(--soft);
-  border-color: var(--acc);
-  color: var(--acc);
 }
 .row {
   display: flex;
@@ -1520,6 +1525,9 @@ td {
   height: 54px;
   font-size: 28px;
 }
+.page h2 + .seg {
+  margin-top: 12px;
+}
 .page h2 + .hint {
   margin-bottom: 12px;
 }
@@ -1876,6 +1884,7 @@ td {
   }
   .bar .undo {
     border-color: transparent;
+    box-shadow: none;
     min-width: 46px;
     padding: 0;
     font-size: 22px;
