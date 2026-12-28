@@ -34,13 +34,20 @@ export interface FeedbackItem {
   thumb: string;
   messages: FeedbackMessage[];
   waiting?: boolean;
+  /** When the text was changed after sending. */
+  edited?: number;
+  /** The change of the text is not delivered yet. */
+  rewritten?: boolean;
   details?: FeedbackDetails;
 }
 
 type Answer = { ok: true; items?: FeedbackItem[] } | { ok: false; error: string };
 
-/** Why the feedback is not on its way: no connection was set up, the link is old, no internet. */
-export type Trouble = '' | 'unconnected' | 'refused' | 'offline';
+/**
+ * Why the feedback is not on its way: no connection was set up, the link is old, the script in the
+ * sheet does not know changes yet, no internet.
+ */
+export type Trouble = '' | 'unconnected' | 'refused' | 'outdated' | 'offline';
 
 const ITEMS_KEY = STORAGE_KEY + '-feedback';
 const TIMEOUT = 45_000;
@@ -68,8 +75,10 @@ export class Postbox {
   readonly connected = computed(() => !!this.connection());
   readonly trouble = signal<Trouble>('');
   private readonly undelivered = computed(() =>
-    this.all().some((i) => i.waiting || i.messages.some((m) => m.waiting)),
+    this.all().some((i) => i.waiting || i.rewritten || i.messages.some((m) => m.waiting)),
   );
+  /* items approved sooner than the change of their text came */
+  private readonly late = new Set<string>();
 
   constructor() {
     if (this.undelivered()) void this.sync();
@@ -101,6 +110,7 @@ export class Postbox {
   }
 
   reply(id: string, text: string) {
+    this.late.delete(id);
     const message: FeedbackMessage = {
       id: newId(),
       from: 'user',
@@ -111,10 +121,26 @@ export class Postbox {
     this.update(id, (item) => ({ ...item, messages: [...item.messages, message] }));
   }
 
+  /** Changes the text of an item. Only possible until the author approves it. */
+  rewrite(id: string, text: string) {
+    this.late.delete(id);
+    this.update(id, (item) => ({
+      ...item,
+      text,
+      rewritten: true,
+      edited: item.waiting ? item.edited : Date.now(),
+    }));
+  }
+
+  /** True when the last change of the text came too late. */
+  closed(id: string) {
+    return this.late.has(id);
+  }
+
   /** True when nothing of this item waits for sending any more. */
   delivered(id: string) {
     const item = this.all().find((i) => i.id === id);
-    return !!item && !item.waiting && !item.messages.some((m) => m.waiting);
+    return !!item && !item.waiting && !item.rewritten && !item.messages.some((m) => m.waiting);
   }
 
   /** Sends what waits, one after another, and with `refresh` also reads the states and replies. */
@@ -142,11 +168,19 @@ export class Postbox {
           if (message.waiting) await this.sendReply(connection, item.id, message);
         }
       }
+      let outdated = false;
+      for (const { id, rewritten } of this.all()) {
+        if (!rewritten) continue;
+        const result = await this.sendText(connection, id);
+        if (result === 'outdated') outdated = true;
+        /* the approved text has to be read back */
+        if (result === 'late') refresh = true;
+      }
       if (refresh) {
         const answer = await this.call(connection, { action: 'list' });
         this.merge(answer.items ?? []);
       }
-      this.trouble.set('');
+      this.trouble.set(outdated ? 'outdated' : '');
     } catch (error) {
       this.trouble.set(error instanceof Refused ? 'refused' : 'offline');
     }
@@ -174,6 +208,24 @@ export class Postbox {
     }));
   }
 
+  private async sendText(connection: Connection, id: string) {
+    const item = this.all().find((i) => i.id === id);
+    if (!item) return 'sent';
+    const { text, edited } = item;
+    try {
+      await this.call(connection, { action: 'edit', id, text, at: edited });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : '';
+      /* the script in the sheet is older than the app */
+      if (reason === 'action') return 'outdated';
+      if (reason !== 'closed') throw error;
+      this.late.add(id);
+    }
+    /* it may have been changed again in the meantime */
+    this.update(id, (now) => (now.text === text ? { ...now, rewritten: undefined } : now));
+    return this.late.has(id) ? 'late' : 'sent';
+  }
+
   /* a plain text body, because a web app of Apps Script cannot answer a preflight request */
   private async call(connection: Connection, body: object) {
     const response = await fetch(`https://script.google.com/macros/s/${connection.script}/exec`, {
@@ -194,7 +246,10 @@ export class Postbox {
       const waiting = (here.get(item.id)?.messages ?? []).filter(
         (m) => m.waiting && !known.has(m.id),
       );
-      return { ...item, messages: [...item.messages, ...waiting] };
+      const messages = [...item.messages, ...waiting];
+      const mine = here.get(item.id);
+      if (!mine?.rewritten) return { ...item, messages };
+      return { ...item, messages, text: mine.text, edited: mine.edited, rewritten: true };
     });
     const known = new Set(remote.map((i) => i.id));
     this.keep([...merged, ...this.all().filter((i) => i.waiting && !known.has(i.id))]);

@@ -23,6 +23,8 @@ A preview keeps its own connection.
 
 - `Schválené`: `áno` or `nie`.
 - `Stav`: empty, `Pracuje sa na tom` or `Hotovo`.
+- `Pripomienka`: can be changed in the app until `Schválené` or `Stav` is filled in. `Upravené` tells
+  when it was changed, the e-mail has both the old and the new text.
 - `Vaša odpoveď`: shown in the app. When it is changed after a reply came, it is a new message.
 
 Rows can be sorted and deleted, a deleted row disappears from the app too. The titles of the columns

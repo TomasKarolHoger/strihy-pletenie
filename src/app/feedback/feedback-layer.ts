@@ -17,12 +17,14 @@ import { filter } from 'rxjs';
 import { Icon } from '../ui/icon';
 import { Dictation } from './dictation';
 import { Feedback } from './feedback';
+import { finishes } from './keys';
 import { thingAt } from './marking';
 import { Postbox } from './postbox';
 
 const STRIP = 56;
-/* the space around the marked thing inside its frame */
+/* the space around the marked thing inside its frame, and the width of the frame */
 const GAP = 4;
+const EDGE = 4;
 /* a press must not do anything in the app while a thing is being chosen */
 const PRESSES = [
   'pointerdown',
@@ -42,8 +44,8 @@ const PRESSES = [
 ];
 
 /**
- * The strip above the app while a thing is being chosen, the frame around it and the writing line
- * under the app. The strip and the line have their own room, the app gets smaller.
+ * The strip above the app while a thing is being chosen, the frame around it, the shade over the
+ * rest and the writing line under the app. The strip and the line have their own room, the app gets smaller.
  */
 @Component({
   selector: 'app-feedback-layer',
@@ -67,9 +69,9 @@ export class FeedbackLayer {
   private readonly line = viewChild<ElementRef<HTMLElement>>('line');
   private readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
 
-  readonly writing = computed(() => ['write', 'reply'].includes(this.feedback.mode()));
   readonly hint = computed(() => {
     if (this.feedback.mode() === 'reply') return 'Odpovedzte Tomášovi';
+    if (this.feedback.mode() === 'pick') return 'Alebo rovno napíšte nápad';
     return this.dictation.supported ? 'Napíšte alebo nadiktujte' : 'Napíšte pripomienku';
   });
   /** Where the frame of the marked thing is. */
@@ -146,13 +148,7 @@ export class FeedbackLayer {
     let turn = 0;
     const follow = () => {
       const thing = this.feedback.thing();
-      const box = thing?.isConnected ? thing.getBoundingClientRect() : null;
-      const next = box && {
-        x: box.left - GAP,
-        y: box.top - GAP,
-        w: box.width + 2 * GAP,
-        h: box.height + 2 * GAP,
-      };
+      const next = thing?.isConnected ? this.frameOf(thing) : null;
       const now = this.frame();
       if (JSON.stringify(now) !== JSON.stringify(next)) this.frame.set(next);
       if (thing) turn = this.window.requestAnimationFrame(follow);
@@ -163,6 +159,19 @@ export class FeedbackLayer {
       turn = this.window.requestAnimationFrame(follow);
     });
     destroyRef.onDestroy(() => this.window.cancelAnimationFrame(turn));
+  }
+
+  /* of a thing wider or higher than the screen, the frame would be out of sight */
+  private frameOf(thing: Element) {
+    const box = thing.getBoundingClientRect();
+    const { clientWidth, clientHeight } = this.document.documentElement;
+    const bottom = clientHeight - (this.line()?.nativeElement.offsetHeight ?? 0) - this.keyboard();
+    const high = box.height + 2 * (GAP + EDGE) > bottom;
+    const x1 = Math.max(box.left - GAP, EDGE);
+    const x2 = Math.min(box.right + GAP, clientWidth - EDGE);
+    const y1 = high ? Math.max(box.top - GAP, EDGE) : box.top - GAP;
+    const y2 = high ? Math.min(box.bottom + GAP, bottom - EDGE) : box.bottom + GAP;
+    return { x: x1, y: y1, w: Math.max(x2 - x1, 0), h: Math.max(y2 - y1, 0) };
   }
 
   /* the keyboard of a phone covers the bottom of the page, the line has to be above it */
@@ -199,10 +208,7 @@ export class FeedbackLayer {
   }
 
   enter(event: Event) {
-    const { isComposing, shiftKey } = event as KeyboardEvent;
-    /* on a phone the key makes a new line, there is a big button for sending */
-    const mouse = this.window.matchMedia?.('(pointer: fine)').matches;
-    if (isComposing || shiftKey || !mouse) return;
+    if (!finishes(event)) return;
     event.preventDefault();
     void this.feedback.send();
   }

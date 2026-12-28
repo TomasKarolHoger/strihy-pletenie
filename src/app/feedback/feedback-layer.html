@@ -10,23 +10,24 @@
 @if (frame(); as f) {
   <div
     class="fb-frame"
-    [class.line-only]="feedback.mode() === 'reply'"
     [style.left.px]="f.x"
     [style.top.px]="f.y"
     [style.width.px]="f.w"
     [style.height.px]="f.h"
   ></div>
 }
-@if (writing()) {
+@if (feedback.mode() !== 'off') {
   <form
     #line
     class="fb-line"
     [style.bottom.px]="keyboard()"
     (submit)="$event.preventDefault(); feedback.send()"
   >
-    <button type="button" class="icb fb-x" aria-label="Zrušiť" (click)="feedback.cancel()">
-      <app-icon name="close" />
-    </button>
+    @if (feedback.mode() !== 'pick') {
+      <button type="button" class="icb fb-x" aria-label="Zrušiť" (click)="feedback.cancel()">
+        <app-icon name="close" />
+      </button>
+    }
     <div class="fb-field">
       <label>
         @if (dictation.listening()) {

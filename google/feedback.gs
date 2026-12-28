@@ -22,6 +22,7 @@ const COLUMNS = [
   { key: 'state', title: 'Stav', width: 150, choices: ['Pracuje sa na tom', 'Hotovo'] },
   { key: 'answer', title: 'Vaša odpoveď', width: 300 },
   { key: 'replies', title: 'Jej odpovede', width: 300 },
+  { key: 'edited', title: 'Upravené', width: 130 },
   { key: 'details', title: 'Podrobnosti', width: 200, hidden: true },
   { key: 'messages', title: 'Správy', width: 100, hidden: true },
   { key: 'thumb', title: 'Náhľad', width: 100, hidden: true },
@@ -46,7 +47,7 @@ function setup() {
       const cells = sheet.getRange(2, i + 1, rows, 1);
       cells.setVerticalAlignment('top').setWrap(!column.hidden);
       sheet.setColumnWidth(i + 1, column.width);
-      if (column.key === 'at') cells.setNumberFormat('d. m. yyyy h:mm');
+      if (['at', 'edited'].includes(column.key)) cells.setNumberFormat('d. m. yyyy h:mm');
       if (column.choices) {
         const rule = SpreadsheetApp.newDataValidation().requireValueInList(column.choices, true);
         cells.setDataValidation(rule.build());
@@ -98,6 +99,7 @@ function doPost(event) {
     lock.waitLock(30000);
     if (request.action === 'send') receive(request.item);
     else if (request.action === 'reply') receiveReply(request.id, request.message);
+    else if (request.action === 'edit') return answer(rewrite(request));
     else if (request.action === 'list') return answer({ ok: true, items: list() });
     else return answer({ ok: false, error: 'action' });
     return answer({ ok: true });
@@ -180,7 +182,9 @@ function receive(item) {
   /* the id is last: a row without it is not finished and the item will be sent again */
   writeText(place, number, 'id', id);
 
-  tell('KnitDraft: nová pripomienka', [text, '', `Kde: ${where}`, `Čo označila: ${what}`], picture);
+  /* an idea is not about any thing on the screen */
+  const about = what ? [`Kde: ${where}`, `Čo označila: ${what}`] : [`Druh: ${where}`];
+  tell('KnitDraft: nová pripomienka', [text, '', ...about], picture);
 }
 
 const isPicture = (value, length) =>
@@ -200,6 +204,40 @@ function savePicture(item, id) {
     console.error(error);
     return null;
   }
+}
+
+/* a new text of an item, only until it is approved */
+function rewrite({ id, text, at }) {
+  const place = table();
+  const row = place.rows.find((r) => r.id === id);
+  const after = cut(text, LIMIT.text).trim();
+  if (!row || !after || after === String(row.text)) return { ok: true };
+  if (stateOf(row) !== 'sent') return { ok: false, error: 'closed' };
+  /* a sheet made by an older version of this script does not have the column yet */
+  if (place.at.edited < 0) {
+    const last = place.sheet.getLastColumn();
+    if (last === place.sheet.getMaxColumns()) place.sheet.insertColumnAfter(last);
+    const { title, width } = COLUMNS.find((c) => c.key === 'edited');
+    place.sheet
+      .getRange(1, last + 1)
+      .setValue(title)
+      .setFontWeight('bold')
+      .setBackground('#f1eefa');
+    place.sheet.setColumnWidth(last + 1, width);
+    place.at.edited = last;
+  }
+  place.sheet
+    .getRange(row.number, place.at.edited + 1)
+    .setValue(new Date(Number(at) || Date.now()))
+    .setNumberFormat('d. m. yyyy h:mm');
+  writeText(place, row.number, 'text', after);
+  tell('KnitDraft: upravená pripomienka', [
+    after,
+    '',
+    `Pred úpravou: ${row.text}`,
+    `Kde: ${row.where}`,
+  ]);
+  return { ok: true };
 }
 
 function receiveReply(id, message) {
@@ -264,6 +302,7 @@ function list() {
       at: new Date(row.at).getTime() || 0,
       where: String(row.where),
       text: String(row.text),
+      edited: row.edited ? new Date(row.edited).getTime() || undefined : undefined,
       state: stateOf(row),
       thumb: String(row.thumb),
       messages: conversation(place, row),
