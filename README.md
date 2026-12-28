@@ -18,6 +18,7 @@ npm install
 npm start      # http://localhost:4200
 npm test
 npm run build
+npm run e2e # clicks through the finished build
 ```
 
 Every pull request is tested and built, and gets a preview at
