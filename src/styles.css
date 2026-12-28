@@ -134,14 +134,19 @@ a {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 16px 12px;
+  padding: 12px;
   font-size: 14px;
 }
+/* The logo, the icons and the picture of the profile share one axis: each of them has 28px. */
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 4px 18px;
+  /* in line with the bar of the screen */
+  min-height: 45px;
+  margin-bottom: 14px;
+  padding: 0 10px;
+  border-radius: 8px;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.25;
@@ -149,8 +154,8 @@ a {
   text-decoration: none;
 }
 .brand app-icon {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   padding: 5px;
   border-radius: 8px;
   background: var(--acc);
@@ -176,17 +181,21 @@ a {
   text-decoration: none;
   text-align: left;
 }
-.side a:hover,
-.side-theme:hover {
-  background: var(--soft);
+.side :is(nav a, .side-theme, .side-profile):hover {
+  background: var(--over);
+  color: var(--ink);
 }
-.side a.on {
+.side a.on,
+.side a.on:hover {
   background: var(--soft);
   color: var(--ink);
   font-weight: 600;
 }
 .side app-icon {
   font-size: 18px;
+}
+.side :is(nav a, .side-theme) app-icon {
+  margin-inline: 5px;
 }
 .side-theme {
   margin-top: auto;
@@ -200,8 +209,8 @@ a {
   display: grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--soft);
   color: var(--acc);
