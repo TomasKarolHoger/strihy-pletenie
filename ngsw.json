@@ -1,0 +1,72 @@
+{
+  "configVersion": 1,
+  "timestamp": 1798493923497,
+  "index": "/strihy-pletenie/index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/strihy-pletenie/apple-touch-icon.png",
+        "/strihy-pletenie/favicon.ico",
+        "/strihy-pletenie/favicon.svg",
+        "/strihy-pletenie/icons/icon-192.png",
+        "/strihy-pletenie/icons/icon-512.png",
+        "/strihy-pletenie/icons/maskable-512.png",
+        "/strihy-pletenie/index.html",
+        "/strihy-pletenie/main-G7F6V2XF.js",
+        "/strihy-pletenie/manifest.webmanifest",
+        "/strihy-pletenie/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2",
+        "/strihy-pletenie/media/figtree-latin-wght-normal-P4GXDL2C.woff2",
+        "/strihy-pletenie/styles-GH44TBNY.css"
+      ],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [],
+  "hashTable": {
+    "/strihy-pletenie/apple-touch-icon.png": "1c2ca54cdf4791eea1a6f90ad5724c9a0faf4ff2",
+    "/strihy-pletenie/favicon.ico": "75893b23f8ae3b9b5c55f6fa24f80c91dc0b6b86",
+    "/strihy-pletenie/favicon.svg": "c1d7c93797b7b477abeac8e84fcc5225891cdae0",
+    "/strihy-pletenie/icons/icon-192.png": "8cad886be7350fe586216eaa135195ccac612b5c",
+    "/strihy-pletenie/icons/icon-512.png": "35fe14af5fd87fff269ef1e90de975da108da78b",
+    "/strihy-pletenie/icons/maskable-512.png": "66e5fc303a915644d78146ca247bcf52d5751b63",
+    "/strihy-pletenie/index.html": "11018fa823578a70359a393cfe8ae90ff92412bb",
+    "/strihy-pletenie/main-G7F6V2XF.js": "f81fb16c87719f945c1adc273540d077c4809aa1",
+    "/strihy-pletenie/manifest.webmanifest": "fa87bc1a6ca7a2c51f846f52bc141492568f6dc6",
+    "/strihy-pletenie/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2": "d76cfa280db6802955c1dae1d847095b57823f6d",
+    "/strihy-pletenie/media/figtree-latin-wght-normal-P4GXDL2C.woff2": "aadba6ec183ffcbf3681d08deabb75b5cbe76fb6",
+    "/strihy-pletenie/styles-GH44TBNY.css": "7d919656eedf38b6ee2b1a5b8138a6ef8ca07c0a"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/pr-preview\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/next\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "performance"
+}
