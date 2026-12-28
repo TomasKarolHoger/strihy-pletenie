@@ -19,6 +19,7 @@ export const routes: Routes = [
   { path: 'vzorky', component: SamplesScreen, data: { name: 'Vzorky' } },
   { path: 'profil', component: ProfileScreen, data: { name: 'Profil' } },
   { path: 'pomoc', component: HelpScreen, data: { name: 'Pomoc' } },
+  { path: 'pomoc/:topic', component: HelpScreen, data: { name: 'Pomoc' } },
   { path: 'pripomienky', component: FeedbackScreen, data: { name: 'Pripomienky' } },
   /* the link from the author, opened once on each device */
   { path: 'spojit/:script/:code', canActivate: [connectDevice], children: [] },

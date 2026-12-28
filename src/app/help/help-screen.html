@@ -1,75 +1,198 @@
-<header appPageBar heading="Pomoc"></header>
-<div class="page narrow help">
-  <section>
-    <h2>Ako sa to počíta</h2>
-    <p>
-      Šírka v cm krát očká na 1 cm dá počet očiek, výška v cm krát riadky na 1 cm dá počet riadkov.
-      Počet očiek zaokrúhľujem na párny, aby bol diel súmerný okolo stredu lôžka. Zošívané diely
-      majú na každom kraji 1 očko navyše na šev. Ak je na diele viac vzorov, každé pásmo počítam z
-      hustoty jeho vlastnej vzorky. Hlavica vsadeného rukáva má tvar zvona podľa návodov
-      <a href="https://knitty.com/ISSUEwinter05/FEATwin05TBP.html">Knitty</a> a
-      <a href="https://kcguild.org.uk/learn/design/fitted-sleeve-head/"
-        >Knitting &amp; Crochet Guild</a
-      >: horná polovica je zrkadlom dolnej a okraj je dlhý ako prieramok.
-    </p>
-  </section>
-  <section>
-    <h2>Odkiaľ sú miery</h2>
-    <p>
-      Hrudník, pás a boky sú stredy rozpätí z tabuliek predajcov
-      <a href="https://www.witt-weiden.de/content/masstabellendamen">Witt</a> (dámske),
-      <a href="https://www.awg-mode.de/herren/groessentabelle-herren">AWG</a> (pánske) a
-      <a href="https://www.soliver.sk/napoveda-k-velkostiam/tabulka-velkosti-junior/">s.Oliver</a>
-      (detské). Chrbát, rukáv a prieramok vychádzajú z tabuliek
-      <a href="https://www.craftyarncouncil.com/standards/body-sizing">Craft Yarn Council</a>.
-      Stehno, koleno a členok dospelých sú podľa pomerov z projektu
-      <a
-        href="https://github.com/freesewing/freesewing/blob/develop/packages/models/src/neckstimate.mjs"
-        >FreeSewing</a
-      >, dĺžka nohy detí podľa tabuľky
-      <a href="https://www.sport-conrad.com/en/isbjoern-size-chart-kids/">Isbjörn</a>. Lakeť,
-      zápästie, výstrih, výška sedu, prsty, obvod chodidla a miery kapucne, plaviek a klobúkov sú
-      odhad.
-    </p>
-  </section>
-  <section>
-    <h2>Skôr než začnete</h2>
-    <p>
-      Je to demoverzia. Pri prvom projekte porovnajte rozmery na nákrese so svetrom, ktorý vám sedí.
-      Vzorku merajte až po vypraní a odležaní, v strede, nie pri okrajoch.
-    </p>
-  </section>
-  <section id="vzorka">
-    <h2>Ako odmerať vzorku</h2>
-    <p>
-      Upleťte vzorku tou istou priadzou a vzorom, aké chcete použiť. Vyperte ju a nechajte odležať.
-      Potom v jej strede spočítajte očká a riadky na známej šírke a výške. V Zadaní ich môžete zadať
-      na 10 cm, na 1 cm alebo na inom rozmere.
-    </p>
-  </section>
-  <section>
-    <h2>Pletenie na počítači</h2>
-    <p>Riadok pridá medzerník alebo šípka doprava, šípka doľava ho uberie.</p>
-  </section>
-  <section>
-    <h2>Inštalácia</h2>
-    <p>
-      Appku si môžete pridať na plochu, potom sa otvára vo vlastnom okne a funguje aj bez internetu.
-      V Chrome na telefóne s Androidom otvorte ponuku s tromi bodkami a vyberte „Pridať na plochu“
-      alebo „Nainštalovať aplikáciu“. V Chrome alebo Edge na počítači kliknite na ikonu inštalácie v
-      riadku s adresou. V Safari na Macu je to v ponuke Súbor, „Pridať do Docku“.
-    </p>
-  </section>
-  <section>
-    <h2>O aplikácii</h2>
-    <p>
-      KnitDraft, strihy pre pletací stroj Silver Reed SK155 a SK280. Ikony sú zo sady
-      <a href="https://github.com/bytedance/IconPark">IconPark</a> (licencia Apache 2.0).
-    </p>
-    <p>
-      <a href="mailto:tomaskarol.hoger@gmail.com?subject=Chyba%20v%20appke%20KnitDraft"
-        >Nahlásiť chybu</a
-      >
-    </p>
-  </section>
+<header appPageBar heading="Pomoc" [back]="back()"></header>
+<div class="page help" [class.reading]="!!topic()">
+  <nav aria-label="Témy pomoci">
+    @for (group of groups; track $index) {
+      <ul>
+        @for (t of group; track t.id) {
+          <li>
+            <a
+              [routerLink]="['/pomoc', t.id]"
+              [attr.aria-current]="t.id === shown() ? 'page' : null"
+              >{{ t.title }}<app-icon name="arrow-left"
+            /></a>
+          </li>
+        }
+      </ul>
+    }
+  </nav>
+  <article>
+    <h2>{{ title() }}</h2>
+    @switch (shown()) {
+      @case ('vzorka') {
+        <p>
+          Upleťte vzorku tou istou priadzou a vzorom, aké chcete použiť. Vyperte ju a nechajte
+          odležať, až potom merajte.
+        </p>
+        <svg
+          class="swatch"
+          viewBox="0 0 214 166"
+          role="img"
+          aria-label="Vzorka s vyznačeným štvorcom 10 krát 10 cm v strede"
+        >
+          <defs>
+            <pattern id="ocka" width="10" height="9" patternUnits="userSpaceOnUse">
+              <path d="M1 1l4 5 4-5" />
+            </pattern>
+          </defs>
+          <rect class="knit" width="170" height="136" rx="4" />
+          <rect width="170" height="136" rx="4" fill="url(#ocka)" />
+          <rect class="square" x="40" y="23" width="90" height="90" />
+          <path class="line" d="M40 147h90M40 142v10M130 142v10M182 23v90M177 23h10M177 113h10" />
+          <text x="85" y="164" text-anchor="middle">10 cm</text>
+          <text x="198" y="72" text-anchor="middle" transform="rotate(-90 198 68)">10 cm</text>
+        </svg>
+        <p>
+          V strede, nie pri okrajoch, spočítajte očká a riadky na známej šírke a výške. V Zadaní ich
+          môžete zadať na 10 cm, na 1 cm alebo na inom rozmere.
+        </p>
+      }
+      @case ('miery') {
+        <p>
+          Merajte postavu v spodnom prádle alebo v tenkom tričku. Páska má priliehať, ale
+          nesťahovať.
+        </p>
+        <div class="measure">
+          <svg
+            class="figure"
+            viewBox="0 0 250 424"
+            role="img"
+            aria-label="Postava s očíslovanými miestami, kde sa meria"
+          >
+            <path
+              class="body"
+              d="M118 62C118.7 65.3 114.7 66.3 120 72C125.3 77.7 123.0 74.7 134 79C145.0 83.3 143.3 79.3 153 85C162.7 90.7 158.0 85.0 163 96C168.0 107.0 165.3 100.0 168 118C170.7 136.0 168.0 127.3 171 150C174.0 172.7 173.3 164.7 177 186C180.7 207.3 178.7 198.7 182 214C185.3 229.3 186.3 221.3 187 232C187.7 242.7 187.3 241.0 184 246C180.7 251.0 180.7 251.3 177 247C173.3 242.7 175.3 243.3 173 233C170.7 222.7 173.0 231.0 170 216C167.0 201.0 168.0 208.0 164 188C160.0 168.0 162.0 177.3 158 156C154.0 134.7 155.7 138.7 152 124C148.3 109.3 149.7 109.3 147 112C144.3 114.7 146.7 118.7 144 132C141.3 145.3 141.3 140.7 139 152C136.7 163.3 136.0 154.7 137 166C138.0 177.3 138.0 172.0 142 186C146.0 200.0 146.3 192.0 149 208C151.7 224.0 150.7 212.0 150 234C149.3 256.0 150.0 246.0 147 274C144.0 302.0 143.3 292.7 141 318C138.7 343.3 142.0 325.3 140 350C138.0 374.7 136.3 374.0 135 392C133.7 410.0 132.3 397.3 136 404C139.7 410.7 143.0 407.7 146 412C149.0 416.3 153.0 415.3 145 417C137.0 418.7 130.3 421.3 122 417C113.7 412.7 120.7 426.3 120 404C119.3 381.7 120.7 380.7 120 350C119.3 319.3 120.0 341.3 118 312C116.0 282.7 116.7 290.7 114 262C111.3 233.3 112.7 226.0 110 226C107.3 226.0 108.7 233.3 106 262C103.3 290.7 104.0 282.7 102 312C100.0 341.3 100.7 319.3 100 350C99.3 380.7 100.7 381.7 100 404C99.3 426.3 106.3 412.7 98 417C89.7 421.3 83.0 418.7 75 417C67.0 415.3 71.0 416.3 74 412C77.0 407.7 80.3 410.7 84 404C87.7 397.3 86.3 410.0 85 392C83.7 374.0 82.0 374.7 80 350C78.0 325.3 81.3 343.3 79 318C76.7 292.7 76.0 302.0 73 274C70.0 246.0 70.7 256.0 70 234C69.3 212.0 68.3 224.0 71 208C73.7 192.0 74.0 200.0 78 186C82.0 172.0 82.0 177.3 83 166C84.0 154.7 83.3 163.3 81 152C78.7 140.7 78.7 145.3 76 132C73.3 118.7 75.7 114.7 73 112C70.3 109.3 71.7 109.3 68 124C64.3 138.7 66.0 134.7 62 156C58.0 177.3 60.0 168.0 56 188C52.0 208.0 53.0 201.0 50 216C47.0 231.0 49.3 222.7 47 233C44.7 243.3 46.7 242.7 43 247C39.3 251.3 39.3 251.0 36 246C32.7 241.0 32.3 242.7 33 232C33.7 221.3 34.7 229.3 38 214C41.3 198.7 39.3 207.3 43 186C46.7 164.7 46.0 172.7 49 150C52.0 127.3 49.3 136.0 52 118C54.7 100.0 52.0 107.0 57 96C62.0 85.0 57.3 90.7 67 85C76.7 79.3 75.0 83.3 86 79C97.0 74.7 94.7 77.7 100 72C105.3 66.3 101.3 65.3 102 62Z"
+            />
+            <ellipse class="body" cx="110" cy="36" rx="19" ry="25" />
+            <path class="lead" d="M74 122H38" />
+            <path class="lead" d="M83 166H38" />
+            <path class="lead" d="M70 212H38" />
+            <path class="lead" d="M67 92H38" />
+            <path class="lead" d="M170 139H204" />
+            <path class="lead" d="M183 214H204" />
+            <path class="lead" d="M148 262H204" />
+            <path class="lead" d="M110 330H38" />
+            <path class="line" d="M74 122h72" />
+            <path class="line" d="M83 166h54" />
+            <path class="line" d="M70 212h80" />
+            <path class="line" d="M67 92h86" />
+            <path class="line" d="M151 142l19 -3" />
+            <path class="line" d="M170 217l12 -3" />
+            <path class="line" d="M116 262h32" />
+            <path class="line" d="M110 230v176" />
+            <text x="26" y="127">2</text>
+            <text x="26" y="171">3</text>
+            <text x="26" y="217">4</text>
+            <text x="26" y="97">1</text>
+            <text x="216" y="144">5</text>
+            <text x="216" y="219">6</text>
+            <text x="216" y="267">7</text>
+            <text x="26" y="335">8</text>
+          </svg>
+
+          <ol>
+            <li><b>Šírka chrbta medzi plecami</b> vzadu, od jedného pleca po druhé.</li>
+            <li><b>Obvod hrudníka</b> v najširšom mieste, páska je vodorovne.</li>
+            <li><b>Obvod pása</b> v najužšom mieste.</li>
+            <li><b>Obvod bokov</b> v najširšom mieste.</li>
+            <li><b>Obvod nadlaktia</b> v najširšom mieste, ruka visí voľne.</li>
+            <li><b>Obvod zápästia</b> cez kosť.</li>
+            <li><b>Obvod stehna</b> v najširšom mieste.</li>
+            <li><b>Vnútorná dĺžka nohy</b> od rozkroku po členok.</li>
+          </ol>
+        </div>
+        <p>
+          Obvod hlavy sa meria nad obočím a ušami, obvod dlane bez palca, obvod chodidla v najširšom
+          mieste.
+        </p>
+        <p>
+          Rozmery hotového výrobku porovnajte so svetrom, ktorý vám sedí. Položte ho na stôl a
+          odmerajte, obvod je dvojnásobok šírky.
+        </p>
+      }
+      @case ('pocitadlo') {
+        <p class="counter"><app-row-number [rc]="128" /></p>
+        <p>
+          Číslo v troch okienkach je stav počítadla riadkov na stroji. Keď ho počítadlo ukáže,
+          urobte úpravu, ktorá je pri ňom napísaná, a pleťte ďalej.
+        </p>
+        <p>
+          Dve čísla s pomlčkou znamenajú úsek. Pod nimi je napísané, pri ktorých stavoch v ňom treba
+          niečo urobiť.
+        </p>
+      }
+      @case ('pletenie') {
+        <p>
+          Plus pridá riadok, mínus ho uberie. Tlačidlá +10, +20 a +30 posunú počítadlo naraz,
+          najviac po koniec časti, a vypíšu úpravy, ktoré ste pritom preskočili.
+        </p>
+        <p>Ikona vozíka vedľa počítadla ukazuje, na ktorej strane má vozík stáť.</p>
+        <p>
+          Na počítači pridá riadok medzerník alebo šípka doprava, šípka doľava ho uberie. Zvuk pred
+          úpravou zapnete v <a routerLink="/profil">Profile</a>.
+        </p>
+      }
+      @case ('instalacia') {
+        <p>Nainštalovaná appka má vlastnú ikonu a okno a funguje aj bez internetu.</p>
+        <dl>
+          <dt>Telefón s Androidom</dt>
+          <dd>
+            V Chrome otvorte ponuku s tromi bodkami a vyberte „Pridať na plochu“ alebo „Nainštalovať
+            aplikáciu“.
+          </dd>
+          <dt>Počítač, Chrome alebo Edge</dt>
+          <dd>Kliknite na ikonu inštalácie v riadku s adresou.</dd>
+          <dt>Mac, Safari</dt>
+          <dd>V ponuke Súbor vyberte „Pridať do Docku“.</dd>
+        </dl>
+      }
+      @case ('vypocet') {
+        <p>
+          Šírka v cm krát očká na 1 cm dá počet očiek, výška v cm krát riadky na 1 cm dá počet
+          riadkov. Počet očiek zaokrúhľujem na párny, aby bol diel súmerný okolo stredu lôžka.
+          Zošívané diely majú na každom kraji 1 očko navyše na šev. Ak je na diele viac vzorov,
+          každé pásmo počítam z hustoty jeho vlastnej vzorky. Hlavica vsadeného rukáva má tvar zvona
+          podľa návodov
+          <a href="https://knitty.com/ISSUEwinter05/FEATwin05TBP.html">Knitty</a> a
+          <a href="https://kcguild.org.uk/learn/design/fitted-sleeve-head/"
+            >Knitting &amp; Crochet Guild</a
+          >: horná polovica je zrkadlom dolnej a okraj je dlhý ako prieramok.
+        </p>
+      }
+      @case ('tabulky') {
+        <p>
+          Hrudník, pás a boky sú stredy rozpätí z tabuliek predajcov
+          <a href="https://www.witt-weiden.de/content/masstabellendamen">Witt</a> (dámske),
+          <a href="https://www.awg-mode.de/herren/groessentabelle-herren">AWG</a> (pánske) a
+          <a href="https://www.soliver.sk/napoveda-k-velkostiam/tabulka-velkosti-junior/"
+            >s.Oliver</a
+          >
+          (detské). Chrbát, rukáv a prieramok vychádzajú z tabuliek
+          <a href="https://www.craftyarncouncil.com/standards/body-sizing">Craft Yarn Council</a>.
+          Stehno, koleno a členok dospelých sú podľa pomerov z projektu
+          <a
+            href="https://github.com/freesewing/freesewing/blob/develop/packages/models/src/neckstimate.mjs"
+            >FreeSewing</a
+          >, dĺžka nohy detí podľa tabuľky
+          <a href="https://www.sport-conrad.com/en/isbjoern-size-chart-kids/">Isbjörn</a>. Lakeť,
+          zápästie, výstrih, výška sedu, prsty, obvod chodidla a miery kapucne, plaviek a klobúkov
+          sú odhad.
+        </p>
+      }
+      @case ('appka') {
+        <p>
+          Je to demoverzia. Pri prvom projekte porovnajte rozmery na nákrese so svetrom, ktorý vám
+          sedí.
+        </p>
+        <p>
+          KnitDraft, strihy pre pletací stroj Silver Reed SK155 a SK280. Ikony sú zo sady
+          <a href="https://github.com/bytedance/IconPark">IconPark</a> (licencia Apache 2.0).
+        </p>
+        <p>
+          <a href="mailto:tomaskarol.hoger@gmail.com?subject=Chyba%20v%20appke%20KnitDraft"
+            >Nahlásiť chybu</a
+          >
+        </p>
+      }
+    }
+  </article>
 </div>
