@@ -5,7 +5,8 @@
   /></a>
   <div class="bar-title">
     <h1>{{ store.title() }}</h1>
-    <span role="status">{{ store.status() }}</span>
+    <!-- saving is automatic, so only a failure is worth a word here -->
+    <span role="status">{{ store.failed() ? store.status() : '' }}</span>
   </div>
   <app-menu label="Možnosti pletenia">
     <button type="button" (click)="openSetting()">Nastaviť počítadlo</button>

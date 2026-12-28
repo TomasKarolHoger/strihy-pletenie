@@ -175,7 +175,7 @@ export class Workspace {
   private persisted = false;
   private asked = false;
   private saveTimer?: ReturnType<typeof setTimeout>;
-  private readonly failed = signal(false);
+  readonly failed = signal(false);
   readonly projects = computed(() => projectsOf(this.docs()));
   readonly swatches = computed<Swatch[]>(() =>
     this.docs()
