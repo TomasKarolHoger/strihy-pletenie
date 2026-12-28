@@ -226,16 +226,9 @@ a {
 }
 /* a project needs the width: only the icons of the side bar stay */
 @media (min-width: 781px) {
+  /* the same paddings around the 28px of an icon, so nothing moves when a project opens */
   .shell[data-layout='project'] {
-    grid-template-columns: 64px minmax(0, 1fr);
-  }
-  [data-layout='project'] .side {
-    padding-inline: 8px;
-  }
-  [data-layout='project'] :is(.brand, .side nav a, .side-theme, .side-profile) {
-    justify-content: center;
-    margin-inline: 0;
-    padding-inline: 0;
+    grid-template-columns: 73px minmax(0, 1fr);
   }
   [data-layout='project'] :is(.brand, .side nav a, .side-theme) span,
   [data-layout='project'] .side-profile span {
