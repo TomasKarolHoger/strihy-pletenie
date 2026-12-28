@@ -181,6 +181,8 @@ export class Workspace {
   private asked = false;
   private saveTimer?: ReturnType<typeof setTimeout>;
   readonly failed = signal(false);
+  /** Everything that is saved, for the exchange with the account. */
+  readonly records = this.docs.asReadonly();
   readonly projects = computed(() => projectsOf(this.docs()));
   readonly swatches = computed<Swatch[]>(() =>
     this.docs()
@@ -387,6 +389,22 @@ export class Workspace {
 
   private putBack(found?: readonly [string, Doc]) {
     if (found) this.updateDocs((docs) => docs.set(...found));
+  }
+
+  /** Puts records from the account in place of the saved ones. */
+  replaceRecords(docs: Docs) {
+    const id = this.id();
+    const before = JSON.stringify(this.docs().find((d) => d[0] === id));
+    const ok = writeDocs(docs);
+    this.failed.set(!ok);
+    if (!ok) return false;
+    this.docs.set(docs);
+    const open = this.projects().find((d) => d[0] === id);
+    if (id && before !== JSON.stringify(open)) {
+      const next = open ?? this.projects()[0];
+      this.show(next ? fromDoc(...next) : blank());
+    }
+    return true;
   }
 
   /** The export file with every saved project and swatch. */

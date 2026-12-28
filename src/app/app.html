@@ -21,8 +21,14 @@
       <span>{{ prefs.isDark() ? 'Svetlý režim' : 'Tmavý režim' }}</span>
     </button>
     <a class="side-profile" routerLink="/profil" routerLinkActive="on">
-      <b><app-icon name="user" /></b>
-      <span>Profil<small>Zálohy a nastavenia</small></span>
+      <b>
+        @if (account.initial(); as initial) {
+          <i>{{ initial }}</i>
+        } @else {
+          <app-icon name="user" />
+        }
+      </b>
+      <span>{{ account.person()?.name ?? 'Profil' }}<small>Zálohy a nastavenia</small></span>
     </a>
   </aside>
   <main>

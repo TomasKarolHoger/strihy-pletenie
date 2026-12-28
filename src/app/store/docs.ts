@@ -118,8 +118,8 @@ function cleanPatterns(st: Project) {
   return st;
 }
 
-/* a record from a file, or nothing when it cannot be used */
-function readRecord(value: unknown): Doc | null {
+/** A record from a file or from the account, or nothing when it cannot be used. */
+export function readRecord(value: unknown): Doc | null {
   const doc = value as Partial<ProjectDoc> | Partial<SwatchDoc> | null;
   if (!doc || typeof doc.st !== 'object' || !doc.st) return null;
   try {
