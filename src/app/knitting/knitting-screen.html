@@ -73,46 +73,49 @@
       <button type="button" class="btn ghost" (click)="setting.set(false)">Zrušiť</button>
     </form>
   }
-  <div aria-live="polite">
-    @for (c of v.cards; track $index) {
-      <div class="now" [class.do]="c.kind === 'do'" [class.miss]="c.kind === 'miss'">
-        <h3>{{ c.title }}</h3>
-        @for (line of c.lines; track $index) {
-          <p [class.sm]="line.small">{{ line.text }}</p>
-        }
-        @if (c.steps) {
-          <ol>
-            @for (t of c.steps; track $index) {
-              <li>{{ t }}</li>
-            }
-          </ol>
-        }
-        @if (c.missed?.length) {
-          <ul>
-            @for (m of c.missed; track $index) {
-              <li>
-                <span class="rc">{{ rc3(m.rc) }}</span> {{ m.t }}
-              </li>
-            }
-          </ul>
-        }
-        @if (c.more) {
-          <p class="sm">{{ c.more }}</p>
-        }
-        @if (c.warning) {
-          <p class="sm">{{ c.warning }}</p>
-        }
-        @if (c.undoTo !== undefined) {
-          <button type="button" class="btn" (click)="undoJump(c.undoTo)">
-            Vrátiť na {{ rc3(c.undoTo) }}
-          </button>
-        }
-      </div>
+  <!-- on a wide screen only this part scrolls, the counter and the buttons stay -->
+  <div class="todo" #todo>
+    <div aria-live="polite">
+      @for (c of v.cards; track $index) {
+        <div class="now" [class.do]="c.kind === 'do'" [class.miss]="c.kind === 'miss'">
+          <h3>{{ c.title }}</h3>
+          @for (line of c.lines; track $index) {
+            <p [class.sm]="line.small">{{ line.text }}</p>
+          }
+          @if (c.steps) {
+            <ol>
+              @for (t of c.steps; track $index) {
+                <li>{{ t }}</li>
+              }
+            </ol>
+          }
+          @if (c.missed?.length) {
+            <ul>
+              @for (m of c.missed; track $index) {
+                <li>
+                  <span class="rc">{{ rc3(m.rc) }}</span> {{ m.t }}
+                </li>
+              }
+            </ul>
+          }
+          @if (c.more) {
+            <p class="sm">{{ c.more }}</p>
+          }
+          @if (c.warning) {
+            <p class="sm">{{ c.warning }}</p>
+          }
+          @if (c.undoTo !== undefined) {
+            <button type="button" class="btn" (click)="undoJump(c.undoTo)">
+              Vrátiť na {{ rc3(c.undoTo) }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+    @if (v.next) {
+      <p class="nxt">{{ v.next }}</p>
     }
   </div>
-  @if (v.next) {
-    <p class="nxt">{{ v.next }}</p>
-  }
   <div class="ctl">
     <div class="jmp" role="group" aria-label="Posun o viac riadkov naraz">
       @for (n of [10, 20, 30]; track n) {
