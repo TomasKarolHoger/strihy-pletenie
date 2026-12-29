@@ -65,8 +65,6 @@ export const ICONS = {
     '<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h40L24 36z"/><path d="M14 27l-3 5M24 37v7M34 27l3 5"/></g>',
   fingerless:
     '<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 44V16h6v-4h6v4h0v-6h6v6h6v10l4-3c3-1 5 2 3 5l-7 10v6z"/><path d="M12 36h24M18 16v7M24 16v7M30 16v7"/></g>',
-  'comment-one':
-    '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M44 6H4v30h9v5l10-5h21zM14 21h20"/>',
   comments:
     '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"><path stroke-linejoin="round" d="M33 38H22v-8h14v-8h8v16h-5l-3 3z"/><path stroke-linejoin="round" d="M4 6h32v24H17l-4 4l-4-4H4z"/><path d="M12 22h6m-6-8h12"/></g>',
   voice:
