@@ -13,7 +13,7 @@ import { Feedback } from './feedback';
     title: 'Poslať pripomienku',
     '(click)': 'feedback.start()',
   },
-  template: '<app-icon name="comment-one" />',
+  template: '<app-icon name="comments" />',
 })
 export class FeedbackButton {
   readonly feedback = inject(Feedback);
