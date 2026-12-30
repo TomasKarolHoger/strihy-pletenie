@@ -5,6 +5,7 @@ import { routes } from '../app.routes';
 import { STORAGE_KEY } from '../store/storage-keys';
 import { whenSent } from './dates';
 import { join } from './dictation';
+import { describe as inWords } from './marking';
 
 const SCRIPT = 'AKfycb_test-deployment-0001';
 const CODE = 'c'.repeat(32);
@@ -283,6 +284,14 @@ describe('feedback', () => {
     expect(router.url).toBe('/pripomienky');
     expect(JSON.parse(localStorage.getItem(LINK_KEY)!)).toEqual({ script: SCRIPT, code: CODE });
     await vi.waitFor(() => expect(page.textContent).not.toContain('ešte nie je spojené'));
+  });
+
+  it('names a drawing only once', () => {
+    document.body.innerHTML =
+      '<svg aria-label="Nákres: Rukáv, šírka 29,3 cm"></svg><svg aria-label="Rozpletený diel"></svg>';
+    const [first, second] = document.querySelectorAll('svg');
+    expect(inWords(first)).toBe('Nákres: Rukáv, šírka 29,3 cm');
+    expect(inWords(second)).toBe('Nákres: Rozpletený diel');
   });
 
   it('joins dictated sentences', () => {
