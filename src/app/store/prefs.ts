@@ -64,20 +64,24 @@ export class Prefs {
     });
     effect(() => this.document.documentElement.setAttribute('data-text', this.text()));
     effect(() => {
-      const saved: Saved = {
-        v: DEFAULTS.v,
-        theme: this.theme(),
-        sound: this.sound(),
-        vibration: this.vibration(),
-        awake: this.awake(),
-        text: this.text(),
-      };
+      const saved = this.saved();
       try {
         localStorage.setItem(PREFS_KEY, JSON.stringify(saved));
       } catch {
         /* blocked storage: the settings last until the page is closed */
       }
     });
+  }
+
+  saved(): Saved {
+    return {
+      v: DEFAULTS.v,
+      theme: this.theme(),
+      sound: this.sound(),
+      vibration: this.vibration(),
+      awake: this.awake(),
+      text: this.text(),
+    };
   }
 
   isDark() {

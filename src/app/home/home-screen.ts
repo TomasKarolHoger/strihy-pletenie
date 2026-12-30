@@ -10,6 +10,7 @@ import { GARMENTS } from '../store/choices';
 import type { ProjectDoc } from '../store/docs';
 import { effective } from '../store/effective';
 import { knitted } from '../store/progress';
+import { ViewState } from '../store/view-state';
 import { Workspace } from '../store/workspace';
 import { Icon } from '../ui/icon';
 
@@ -44,6 +45,9 @@ export class HomeScreen {
   private readonly room = signal({ w: 0, h: 0 });
 
   constructor() {
+    const view = inject(ViewState);
+    view.keep('home.search', this.search);
+    view.keep('home.chosen', this.chosen);
     effect((onCleanup) => {
       const box = this.picture()?.nativeElement;
       if (!box || typeof ResizeObserver === 'undefined') return;

@@ -46,7 +46,7 @@ jobs:
       # next/ is where the app was published while it was being built; it now leads to the root.
       - name: Assemble the site
         run: |
-          npm run build -- --base-href "/${GITHUB_REPOSITORY#*/}/"
+          npm run build -- --base-href "/${GITHUB_REPOSITORY#*/}/" --define "BUILD='${GITHUB_SHA}'"
           mkdir -p site/next
           cp -r dist/strihy-pletenie/browser/. site/
           cp .github/pages/next.html site/next/index.html
@@ -83,7 +83,7 @@ jobs:
         if: github.event.action != 'closed'
         run: |
           npm ci
-          npm run build -- --base-href "/${GITHUB_REPOSITORY#*/}/pr-preview/pr-${{ github.event.number }}/"
+          npm run build -- --base-href "/${GITHUB_REPOSITORY#*/}/pr-preview/pr-${{ github.event.number }}/" --define "BUILD='${{ github.event.pull_request.head.sha }}'"
       - uses: rossjrw/pr-preview-action@v1
         with:
           source-dir: dist/strihy-pletenie/browser

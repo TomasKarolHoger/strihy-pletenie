@@ -16,6 +16,7 @@ import { pic } from '../instructions/drawing';
 import { pieceShare } from '../store/progress';
 import { Prefs } from '../store/prefs';
 import { parseNumber } from '../store/text';
+import { ViewState } from '../store/view-state';
 import { Workspace } from '../store/workspace';
 import type { Progress } from '../store/docs';
 import { Icon } from '../ui/icon';
@@ -107,6 +108,9 @@ export class KnittingScreen {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const view = inject(ViewState);
+    view.keep('knitting.setting', this.setting);
+    view.keep('knitting.jumped', this.jumped);
     afterNextRender(() => {
       this.keepAwake();
       if (typeof ResizeObserver === 'undefined') return;

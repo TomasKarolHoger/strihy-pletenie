@@ -164,6 +164,16 @@ describe('script of the feedback sheet', () => {
     expect(mails[0].body).toContain('=2+2 je málo');
   });
 
+  it('saves the state of the app next to the picture', () => {
+    const { post, cell, files, rows } = google();
+    post({ action: 'send', item: { ...item, appState: '{"version":1}' } });
+    expect(files).toEqual(['2026-12-28-11111111.jpg', '2026-12-28-11111111.json']);
+    expect(cell('Podrobnosti')).toContain('Stav appky: 2026-12-28-11111111.json');
+    post({ action: 'send', item: { ...item, id: '33333333-4444', appState: '{broken' } });
+    expect(files.length).toBe(3);
+    expect(rows()).toBe(2);
+  });
+
   it('refuses a wrong code', () => {
     const { post, rows } = google();
     expect(post({ code: 'x'.repeat(64), action: 'send', item })).toEqual({
