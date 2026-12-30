@@ -1,0 +1,76 @@
+{
+  "configVersion": 1,
+  "timestamp": 1798630491183,
+  "index": "/strihy-pletenie/pr-preview/pr-25/index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/strihy-pletenie/pr-preview/pr-25/apple-touch-icon.png",
+        "/strihy-pletenie/pr-preview/pr-25/chunk-J6NDUX25.js",
+        "/strihy-pletenie/pr-preview/pr-25/chunk-PNJIAAHK.js",
+        "/strihy-pletenie/pr-preview/pr-25/favicon.ico",
+        "/strihy-pletenie/pr-preview/pr-25/favicon.svg",
+        "/strihy-pletenie/pr-preview/pr-25/icons/icon-192.png",
+        "/strihy-pletenie/pr-preview/pr-25/icons/icon-512.png",
+        "/strihy-pletenie/pr-preview/pr-25/icons/maskable-512.png",
+        "/strihy-pletenie/pr-preview/pr-25/index.html",
+        "/strihy-pletenie/pr-preview/pr-25/main-R6C7APFY.js",
+        "/strihy-pletenie/pr-preview/pr-25/manifest.webmanifest",
+        "/strihy-pletenie/pr-preview/pr-25/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2",
+        "/strihy-pletenie/pr-preview/pr-25/media/figtree-latin-wght-normal-P4GXDL2C.woff2",
+        "/strihy-pletenie/pr-preview/pr-25/styles-SYPNC37V.css"
+      ],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [],
+  "hashTable": {
+    "/strihy-pletenie/pr-preview/pr-25/apple-touch-icon.png": "1c2ca54cdf4791eea1a6f90ad5724c9a0faf4ff2",
+    "/strihy-pletenie/pr-preview/pr-25/chunk-J6NDUX25.js": "81470518fdfe19a7dd1274e17acb5bd8e9c4b2c6",
+    "/strihy-pletenie/pr-preview/pr-25/chunk-PNJIAAHK.js": "528ce9b2a90b6a7a283bddb143bb941abff1496e",
+    "/strihy-pletenie/pr-preview/pr-25/favicon.ico": "75893b23f8ae3b9b5c55f6fa24f80c91dc0b6b86",
+    "/strihy-pletenie/pr-preview/pr-25/favicon.svg": "c1d7c93797b7b477abeac8e84fcc5225891cdae0",
+    "/strihy-pletenie/pr-preview/pr-25/icons/icon-192.png": "8cad886be7350fe586216eaa135195ccac612b5c",
+    "/strihy-pletenie/pr-preview/pr-25/icons/icon-512.png": "35fe14af5fd87fff269ef1e90de975da108da78b",
+    "/strihy-pletenie/pr-preview/pr-25/icons/maskable-512.png": "66e5fc303a915644d78146ca247bcf52d5751b63",
+    "/strihy-pletenie/pr-preview/pr-25/index.html": "cb09a52ca33e4edbcd1472db2e0003ccfc097162",
+    "/strihy-pletenie/pr-preview/pr-25/main-R6C7APFY.js": "f6e2f35774fdc670123407622f370ae91158f264",
+    "/strihy-pletenie/pr-preview/pr-25/manifest.webmanifest": "fa87bc1a6ca7a2c51f846f52bc141492568f6dc6",
+    "/strihy-pletenie/pr-preview/pr-25/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2": "d76cfa280db6802955c1dae1d847095b57823f6d",
+    "/strihy-pletenie/pr-preview/pr-25/media/figtree-latin-wght-normal-P4GXDL2C.woff2": "aadba6ec183ffcbf3681d08deabb75b5cbe76fb6",
+    "/strihy-pletenie/pr-preview/pr-25/styles-SYPNC37V.css": "c2c86df6a12c528a94868e1281d6c2cd12a3fd7c"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/pr-preview\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/next\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "performance"
+}
