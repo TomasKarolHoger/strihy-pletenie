@@ -3,6 +3,7 @@ import { fmt, pat } from '../pattern';
 import type { MachineId, SwatchGauge } from '../pattern';
 import type { Choice } from '../store/choices';
 import { inputValue, parseNumber } from '../store/text';
+import { ViewState } from '../store/view-state';
 import { Workspace } from '../store/workspace';
 import { AppValue } from '../ui/app-value';
 import { Segment } from '../ui/segment';
@@ -77,6 +78,10 @@ export class GaugeSection {
   readonly swatch = computed(() =>
     this.store.swatches().some((s) => s.id === this.selected()) ? this.selected() : '',
   );
+
+  constructor() {
+    inject(ViewState).keep('gauge.swatch', this.selected);
+  }
 
   /** Without a number above zero nothing can be calculated. */
   wrong(value: unknown) {

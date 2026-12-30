@@ -1,4 +1,5 @@
 import { Component, ElementRef, inject, input, signal } from '@angular/core';
+import { ViewState } from '../store/view-state';
 import { Icon } from './icon';
 
 /** The button with three dots and the list of actions under it. */
@@ -27,6 +28,11 @@ export class Menu {
   readonly label = input('Ďalšie možnosti');
   readonly open = signal(false);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  constructor() {
+    /* there is one on a screen */
+    inject(ViewState).keep('menu.open', this.open);
+  }
 
   outside(event: Event) {
     /* an open menu stays, so that feedback can be given about it too */

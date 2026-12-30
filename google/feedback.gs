@@ -28,7 +28,14 @@ const COLUMNS = [
   { key: 'thumb', title: 'Náhľad', width: 100, hidden: true },
   { key: 'id', title: 'Id', width: 100, hidden: true },
 ];
-const LIMIT = { text: 4000, short: 1000, thumb: 40000, picture: 8000000, items: 200 };
+const LIMIT = {
+  text: 4000,
+  short: 1000,
+  thumb: 40000,
+  picture: 8000000,
+  state: 8000000,
+  items: 200,
+};
 
 /** Run once by hand. Running it again changes nothing that is already there. */
 function setup() {
@@ -164,6 +171,7 @@ function receive(item) {
   const where = cut(item.where, LIMIT.short);
   const what = cut(item.what, LIMIT.short);
   const picture = savePicture(item, id);
+  const state = saveState(item, id);
   const number = place.sheet.getLastRow() + 1;
   if (number > place.sheet.getMaxRows()) place.sheet.insertRowAfter(place.sheet.getMaxRows());
   const date = new Date(Number(item.at) || Date.now());
@@ -176,6 +184,7 @@ function receive(item) {
     place.sheet.getRange(number, place.at.picture + 1).setRichTextValue(link.build());
   }
   const details = ['address', 'path', 'device'].map((key) => cut(item[key], LIMIT.short));
+  if (state) details.push(`Stav appky: ${state.getUrl()}`);
   writeText(place, number, 'details', details.join('\n'));
   writeText(place, number, 'messages', '[]');
   writeText(place, number, 'thumb', isPicture(item.thumb, LIMIT.thumb) ? item.thumb : '');
@@ -194,13 +203,25 @@ const isPicture = (value, length) =>
 
 function savePicture(item, id) {
   if (!isPicture(item.picture, LIMIT.picture)) return null;
+  return saveFile(id, 'jpg', 'image/jpeg', () =>
+    Utilities.base64Decode(item.picture.split(',')[1]),
+  );
+}
+
+/* everything that is needed to open the app as it was, see e2e/state.ts in the repository */
+function saveState(item, id) {
+  const { appState } = item;
+  if (typeof appState !== 'string' || !appState || appState.length > LIMIT.state) return null;
+  return saveFile(id, 'json', 'application/json', () => JSON.stringify(JSON.parse(appState)));
+}
+
+function saveFile(id, ending, type, read) {
   try {
-    const bytes = Utilities.base64Decode(item.picture.split(',')[1]);
     const day = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
-    const name = `${day}-${id.slice(0, 8)}.jpg`;
-    return folder().createFile(Utilities.newBlob(bytes, 'image/jpeg', name));
+    const name = `${day}-${id.slice(0, 8)}.${ending}`;
+    return folder().createFile(Utilities.newBlob(read(), type, name));
   } catch (error) {
-    /* the words are more important than the picture */
+    /* the words are more important than the files */
     console.error(error);
     return null;
   }

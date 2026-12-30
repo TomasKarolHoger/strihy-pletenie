@@ -1,10 +1,13 @@
 import { STORAGE_KEY } from '../store/storage-keys';
 
 /*
- * Pictures that wait for sending. They are too big for the storage where the projects are, so
- * they have their own database. Without it the feedback is sent with its text only.
+ * Pictures and states of the app that wait for sending. They are too big for the storage where the
+ * projects are, so they have their own database. Where it is blocked, they last until the page is
+ * closed and then the feedback is sent with its text only.
  */
 const STORE = 'pictures';
+const recent = new Map<string, string>();
+const stateKey = (id: string) => id + '/state';
 
 function open() {
   return new Promise<IDBDatabase>((resolve, reject) => {
@@ -33,10 +36,23 @@ async function run<T>(mode: IDBTransactionMode, ask: (store: IDBObjectStore) => 
   }
 }
 
-export const keepPicture = (id: string, picture: string) =>
-  run('readwrite', (store) => store.put(picture, id));
+const keep = (key: string, value: string) => {
+  recent.set(key, value);
+  return run('readwrite', (store) => store.put(value, key));
+};
+const readKept = async (key: string) =>
+  recent.get(key) ??
+  ((await run('readonly', (store) => store.get(key))) as string | undefined) ??
+  '';
+const drop = (key: string) => {
+  recent.delete(key);
+  return run('readwrite', (store) => store.delete(key));
+};
 
-export const readPicture = async (id: string) =>
-  ((await run('readonly', (store) => store.get(id))) as string | undefined) ?? '';
+export const keepPicture = (id: string, picture: string) => keep(id, picture);
+export const readPicture = (id: string) => readKept(id);
+export const keepState = (id: string, state: string) => keep(stateKey(id), state);
+export const readState = (id: string) => readKept(stateKey(id));
 
-export const dropPicture = (id: string) => run('readwrite', (store) => store.delete(id));
+/** After the item was sent. */
+export const dropFiles = (id: string) => Promise.all([drop(id), drop(stateKey(id))]);

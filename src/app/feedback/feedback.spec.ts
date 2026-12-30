@@ -111,6 +111,11 @@ describe('feedback', () => {
       what: 'Nadpis: Ako odmerať vzorku',
       address: '/pomoc',
     });
+    const state = JSON.parse(String(calls[0].item!['appState']));
+    expect(state).toMatchObject({ version: 1, url: '/pomoc', open: { name: 'Sveter Miška' } });
+    expect(state.thing).toContain(':nth-child');
+    /* the link to the author stays in the device */
+    expect(calls[0].item!['appState']).not.toContain(CODE);
   });
 
   it('sends an idea that is not about any thing', async () => {
@@ -122,6 +127,7 @@ describe('feedback', () => {
     field().form!.dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(toast()).toContain('odoslané'));
     expect(calls[0].item).toMatchObject({ text: 'Chcem tlačiť.', where: 'Nápad', what: '' });
+    expect(JSON.parse(String(calls[0].item!['appState'])).url).toBe('/pomoc');
     await start();
     expect(field().value).toBe('');
     state.items = [{ ...calls[0].item, state: 'sent', messages: [] }];

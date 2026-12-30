@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Prefs } from '../store/prefs';
 import { Workspace } from '../store/workspace';
+import { AppState } from './app-state';
 import { Dictation } from './dictation';
 import { IDEA, describe, pathOf, placeOf } from './marking';
 import { Postbox } from './postbox';
@@ -35,6 +36,7 @@ export class Feedback {
   private readonly store = inject(Workspace);
   private readonly prefs = inject(Prefs);
   private readonly router = inject(Router);
+  private readonly app = inject(AppState);
 
   readonly mode = signal<FeedbackMode>('off');
   readonly thing = signal<Element | null>(null);
@@ -46,12 +48,15 @@ export class Feedback {
   /** The texts of sent items that are being changed in the list, by the id of the item. */
   readonly edits = signal<Record<string, string>>({});
   private about: ({ where: string } & FeedbackDetails) | null = null;
+  /** The state of the app the feedback is about. */
+  private appState = '';
   private snapshot: Promise<Snapshot | null> = Promise.resolve(null);
 
   start() {
     this.dictation.stop();
     /* it would cover a part of the app */
     this.store.dismiss();
+    this.appState = this.app.read();
     this.answered.set(NEW);
     this.thing.set(null);
     this.snapshot = Promise.resolve(null);
@@ -68,6 +73,7 @@ export class Feedback {
   mark(thing: Element) {
     const url = this.router.url;
     this.thing.set(thing);
+    this.appState = this.app.read(thing);
     this.about = {
       where: placeOf(url, this.store, thing),
       what: describe(thing),
@@ -139,7 +145,7 @@ export class Feedback {
     if (!text) return;
     const id = this.answered();
     const reply = this.mode() === 'reply';
-    const { about, snapshot } = this;
+    const { about, snapshot, appState } = this;
     this.write('');
     this.close();
     if (reply) {
@@ -149,7 +155,7 @@ export class Feedback {
     }
     if (!about) return;
     const { where, ...details } = about;
-    const added = this.postbox.add({ where, text, thumb: '', details });
+    const added = this.postbox.add({ where, text, thumb: '', details }, appState);
     this.store.notify('Odosiela sa…');
     const late = new Promise<null>((resolve) => setTimeout(() => resolve(null), PICTURE_TIMEOUT));
     const picture = await Promise.race([snapshot, late]);

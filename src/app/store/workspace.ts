@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import {
   DEFSIZE,
   GA0,
@@ -31,6 +31,7 @@ import type { Doc, Docs, Progress, ProjectDoc, SwatchData, SwatchDoc } from './d
 import { effective } from './effective';
 import { STORAGE_KEY } from './storage-keys';
 import { low1, round2 } from './text';
+import { ViewState } from './view-state';
 import { GARMENTS } from './choices';
 
 export interface Swatch {
@@ -223,17 +224,10 @@ export class Workspace {
   });
 
   constructor() {
+    inject(ViewState).keep('undo', this.history);
     effect(() => {
-      const saved = {
-        id: this.id(),
-        name: this.name(),
-        sample: this.sample(),
-        project: this.project(),
-        piece: this.chosenPiece(),
-        progress: this.progress(),
-      };
+      const state = this.openState();
       try {
-        const state = { ...saved, dirty: this.dirty(), draft: this.draft };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {
         /* storage is full or blocked, the project stays open */
@@ -244,6 +238,20 @@ export class Workspace {
       if (this.id()) this.saveSoon();
       else this.save(true);
     }
+  }
+
+  /** The open project as it is kept for the next start of the app. */
+  openState(): Saved {
+    return {
+      id: this.id(),
+      name: this.name(),
+      sample: this.sample(),
+      project: this.project(),
+      piece: this.chosenPiece(),
+      progress: this.progress(),
+      dirty: this.dirty(),
+      draft: this.draft,
+    };
   }
 
   private normalized(st: Project) {

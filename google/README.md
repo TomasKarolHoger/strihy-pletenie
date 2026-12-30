@@ -1,8 +1,8 @@
 # Feedback sheet
 
 `feedback.gs` runs in the Google account of the author, inside a Google Sheet. The app sends the
-feedback to it. The script adds a row, saves the picture to Drive and sends an e-mail. The app reads
-the states and the answers from the same sheet.
+feedback to it. The script adds a row, saves the picture and the state of the app to Drive and sends
+an e-mail. The app reads the states of the items and the answers from the same sheet.
 
 The address of the script and the code are never in this repository. They are only in the link that
 connects a device, and the script puts that link together in the sheet.
@@ -29,6 +29,14 @@ A preview keeps its own connection.
 
 Rows can be sorted and deleted, a deleted row disappears from the app too. The titles of the columns
 and the hidden columns have to stay.
+
+## Opening the app as it was
+
+Every item comes with the state of the app: the open project with the place in the knitting, all the
+saved projects and swatches, the settings, the screen and what was open or written on it. It is a
+`.json` file in the folder `KnitDraft pripomienky` on Drive with the same name as the picture, its
+address is in the hidden column `Podrobnosti`. `e2e/open-state.mts` opens the app in that state.
+The files belong to the user, never put them into this repository.
 
 ## Changing the script
 

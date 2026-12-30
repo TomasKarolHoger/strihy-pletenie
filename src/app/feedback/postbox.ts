@@ -2,7 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 import { STORAGE_KEY } from '../store/storage-keys';
 import { readConnection } from './connection';
 import type { Connection } from './connection';
-import { dropPicture, keepPicture, readPicture } from './pictures';
+import { dropFiles, keepPicture, keepState, readPicture, readState } from './pictures';
 
 export type FeedbackState = 'sent' | 'approved' | 'working' | 'done' | 'rejected';
 
@@ -89,9 +89,10 @@ export class Postbox {
     void this.sync(true);
   }
 
-  /** Keeps a new item at once, its picture may come later. */
-  add(item: Omit<FeedbackItem, 'id' | 'at' | 'state' | 'messages' | 'waiting'>) {
+  /** Keeps a new item at once with the state of the app, its picture may come later. */
+  add(item: Omit<FeedbackItem, 'id' | 'at' | 'state' | 'messages' | 'waiting'>, appState: string) {
     const id = newId();
+    void keepState(id, appState);
     const added: FeedbackItem = {
       ...item,
       id,
@@ -188,15 +189,16 @@ export class Postbox {
 
   private async sendItem(connection: Connection, item: FeedbackItem) {
     const picture = await readPicture(item.id);
+    const appState = await readState(item.id);
     /* the small picture may have been added after the list was read */
     const { thumb } = this.all().find((i) => i.id === item.id) ?? item;
     const { id, at, where, text, details } = item;
     await this.call(connection, {
       action: 'send',
-      item: { id, at, where, text, thumb, picture, ...details },
+      item: { id, at, where, text, thumb, picture, appState, ...details },
     });
     this.update(id, ({ waiting: _, details: __, ...sent }) => sent);
-    await dropPicture(id);
+    await dropFiles(id);
   }
 
   private async sendReply(connection: Connection, id: string, message: FeedbackMessage) {
