@@ -68,6 +68,8 @@ export function describe(thing: Element) {
   const kind = KINDS.find(([selector]) => thing.matches(selector))?.[1];
   const name = shorten(withStates(thing, nameOf(thing).replace(/\s+/g, ' ').trim()));
   if (!kind) return name || 'Časť obrazovky';
+  /* the name of a drawing begins with the word itself */
+  if (name.startsWith(kind + ':')) return name;
   return name ? `${kind}: ${name}` : kind;
 }
 
