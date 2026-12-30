@@ -4,21 +4,13 @@ import { Account } from '../account/account';
 import { Prefs } from '../store/prefs';
 import { ViewState } from '../store/view-state';
 import { Workspace } from '../store/workspace';
+import { selectorOf } from './marking';
 
 /* the parts of the page that show the app, without the strip and the line of the feedback */
 const elements = <T extends Element>(selector: string) =>
   [...document.querySelectorAll<T>(`app-root ${selector}`)].filter(
     (e) => !e.closest('[data-feedback]'),
   );
-
-/** The way to exactly this element, as a selector. */
-export function selectorOf(element: Element) {
-  const steps: string[] = [];
-  for (let e = element; e.localName !== 'app-root' && e.parentElement; e = e.parentElement) {
-    steps.unshift(`:nth-child(${[...e.parentElement.children].indexOf(e) + 1})`);
-  }
-  return ['app-root', ...steps].join(' > ');
-}
 
 const fieldOf = (field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => ({
   at: selectorOf(field),

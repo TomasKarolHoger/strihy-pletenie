@@ -82,6 +82,30 @@ export function pathOf(thing: Element) {
   return steps.join(' > ');
 }
 
+/** The way to exactly this element, as a selector. */
+export function selectorOf(element: Element) {
+  const steps: string[] = [];
+  for (let e = element; e.localName !== 'app-root' && e.parentElement; e = e.parentElement) {
+    steps.unshift(`:nth-child(${[...e.parentElement.children].indexOf(e) + 1})`);
+  }
+  return ['app-root', ...steps].join(' > ');
+}
+
+/**
+ * The marked thing after the app has drawn it again. A drawing is made anew when its room changes,
+ * and it does when the strip above the app goes away.
+ */
+export function drawnAgain(before: Element, selector: string) {
+  const found = document.querySelector(selector);
+  if (!before.matches('text')) return found?.localName === before.localName ? found : null;
+  const same = (e: Element | null) =>
+    e?.localName === 'text' && e.textContent === before.textContent;
+  if (same(found)) return found;
+  /* in a drawing of another size there may be more or fewer numbers */
+  const drawing = document.querySelector(selector.replace(/( > [^>]+)$/, ''))?.closest('svg');
+  return [...(drawing?.querySelectorAll('text') ?? [])].find(same) ?? drawing ?? null;
+}
+
 /** The screen in the words of the app. */
 export function placeOf(url: string, store: Workspace, thing: Element) {
   const [first, second, third] = url.split(/[?#]/)[0].split('/').filter(Boolean);

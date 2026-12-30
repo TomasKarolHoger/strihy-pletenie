@@ -148,6 +148,7 @@ export class FeedbackLayer {
     let turn = 0;
     const follow = () => {
       const thing = this.feedback.thing();
+      if (thing && !thing.isConnected) this.feedback.findAgain();
       const next = thing?.isConnected ? this.frameOf(thing) : null;
       const now = this.frame();
       if (JSON.stringify(now) !== JSON.stringify(next)) this.frame.set(next);
