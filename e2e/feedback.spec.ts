@@ -76,6 +76,22 @@ test('an unfinished change can be opened with the steps back', async ({ page, br
   await again.context().close();
 });
 
+test('a drawing stays marked when it is drawn again', async ({ page }) => {
+  await page.goto('/#/projekt/pletiem');
+  const drawing = page.locator('svg.pic');
+  await expect(drawing).toBeVisible();
+  await page.getByRole('button', { name: 'Poslať pripomienku' }).click();
+  await expect(page.locator('.fb-strip')).toBeVisible();
+  await drawing.click({ position: { x: 4, y: 150 } });
+  /* the strip is gone, so the drawing has more room */
+  await expect(page.locator('.fb-strip')).toHaveCount(0);
+  await expect(page.locator('.fb-frame')).toBeVisible();
+  const box = (await drawing.boundingBox())!;
+  await expect
+    .poll(async () => (await page.locator('.fb-frame').boundingBox())!.width)
+    .toBeGreaterThan(box.width - 12);
+});
+
 test('the marked thing can be found again', async ({ page, browser }) => {
   const items = await connect(page);
   await page.goto('/#/projekt/navod');

@@ -4,7 +4,7 @@ import { Prefs } from '../store/prefs';
 import { Workspace } from '../store/workspace';
 import { AppState } from './app-state';
 import { Dictation } from './dictation';
-import { IDEA, describe, pathOf, placeOf } from './marking';
+import { IDEA, describe, drawnAgain, pathOf, placeOf, selectorOf } from './marking';
 import { Postbox } from './postbox';
 import type { FeedbackDetails } from './postbox';
 import { takeSnapshot } from './snapshot';
@@ -40,6 +40,7 @@ export class Feedback {
 
   readonly mode = signal<FeedbackMode>('off');
   readonly thing = signal<Element | null>(null);
+  private selector = '';
   private readonly answered = signal(NEW);
   private readonly drafts = signal<Record<string, string>>({});
   /** What is written now. It is not lost when the screen is left before sending. */
@@ -73,6 +74,7 @@ export class Feedback {
   mark(thing: Element) {
     const url = this.router.url;
     this.thing.set(thing);
+    this.selector = selectorOf(thing);
     this.appState = this.app.read(thing);
     this.about = {
       where: placeOf(url, this.store, thing),
@@ -82,6 +84,13 @@ export class Feedback {
       device: device(),
     };
     this.mode.set('write');
+  }
+
+  /** To be called when the marked thing is no longer in the page. */
+  findAgain() {
+    const before = this.thing();
+    const thing = before && this.mode() === 'write' && drawnAgain(before, this.selector);
+    if (thing) this.thing.set(thing);
   }
 
   /** Takes the picture for the message, once the marked thing is in sight. */
