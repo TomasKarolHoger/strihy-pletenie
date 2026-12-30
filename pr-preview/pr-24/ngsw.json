@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1798629061063,
+  "timestamp": 1798629477149,
   "index": "/strihy-pletenie/pr-preview/pr-24/index.html",
   "assetGroups": [
     {
@@ -20,7 +20,7 @@
         "/strihy-pletenie/pr-preview/pr-24/icons/icon-512.png",
         "/strihy-pletenie/pr-preview/pr-24/icons/maskable-512.png",
         "/strihy-pletenie/pr-preview/pr-24/index.html",
-        "/strihy-pletenie/pr-preview/pr-24/main-FUWK4ESV.js",
+        "/strihy-pletenie/pr-preview/pr-24/main-KXQFURUP.js",
         "/strihy-pletenie/pr-preview/pr-24/manifest.webmanifest",
         "/strihy-pletenie/pr-preview/pr-24/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2",
         "/strihy-pletenie/pr-preview/pr-24/media/figtree-latin-wght-normal-P4GXDL2C.woff2",
@@ -39,8 +39,8 @@
     "/strihy-pletenie/pr-preview/pr-24/icons/icon-192.png": "8cad886be7350fe586216eaa135195ccac612b5c",
     "/strihy-pletenie/pr-preview/pr-24/icons/icon-512.png": "35fe14af5fd87fff269ef1e90de975da108da78b",
     "/strihy-pletenie/pr-preview/pr-24/icons/maskable-512.png": "66e5fc303a915644d78146ca247bcf52d5751b63",
-    "/strihy-pletenie/pr-preview/pr-24/index.html": "e22b951c5a6b4a1d54fc5189d8c00bc7deee8331",
-    "/strihy-pletenie/pr-preview/pr-24/main-FUWK4ESV.js": "e4b499f58ea459be0c475976061b3e5b68fff288",
+    "/strihy-pletenie/pr-preview/pr-24/index.html": "6a66d5d8a2c7ae8bd622a4198cb2fa30d582fd44",
+    "/strihy-pletenie/pr-preview/pr-24/main-KXQFURUP.js": "7eb681e5caa3b155e3d8e92ea6550c5a596809a0",
     "/strihy-pletenie/pr-preview/pr-24/manifest.webmanifest": "fa87bc1a6ca7a2c51f846f52bc141492568f6dc6",
     "/strihy-pletenie/pr-preview/pr-24/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2": "d76cfa280db6802955c1dae1d847095b57823f6d",
     "/strihy-pletenie/pr-preview/pr-24/media/figtree-latin-wght-normal-P4GXDL2C.woff2": "aadba6ec183ffcbf3681d08deabb75b5cbe76fb6",
