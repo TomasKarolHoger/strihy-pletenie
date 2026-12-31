@@ -93,3 +93,40 @@ test('opens without the internet', async ({ page, context }) => {
   await page.reload();
   await expect(page.locator('.card').first()).toBeVisible();
 });
+
+test.describe('drawing of a piece', () => {
+  test.use({ serviceWorkers: 'block' });
+  const step = '#steps li[data-k]';
+
+  test('lifts the rows of the step under the pointer', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'there is no pointer');
+    await page.goto('/#/projekt/navod');
+    await page.locator(step).first().hover();
+    await expect(page.locator('.pic.lifted .lift.on')).toHaveCount(1);
+    await page.locator('.nums').hover();
+    await expect(page.locator('.lift')).toHaveCount(0);
+  });
+
+  test('stays plain without a graphics card', async ({ page }) => {
+    await page.goto('/#/projekt/navod');
+    await expect(page.locator('#pic .fab:not(.waits) polygon').first()).toBeAttached();
+    await expect(page.locator('#pic .fab image')).toHaveCount(0);
+  });
+
+  test('shows the knitted fabric', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'it is the same and it takes long');
+    test.setTimeout(150_000);
+    /* there is no graphics card here, so the processor is let to do its work */
+    await page.context().route(/worker-\w+\.js$/, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace('swiftshader|', '');
+      await route.fulfill({ response, body });
+    });
+    await page.goto('/#/projekt/navod');
+    await page.getByRole('tab', { name: 'Rolák' }).click();
+    await expect(page.locator('#pic .fab:not(.waits) image').first()).toBeAttached({
+      timeout: 120_000,
+    });
+    await expect(page.locator('#pic .fab polygon')).toHaveCount(0);
+  });
+});
