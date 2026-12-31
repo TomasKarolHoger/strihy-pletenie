@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 import { FeedbackButton } from '../feedback/feedback-button';
 import { rc3 } from '../pattern';
 import { pic } from '../instructions/drawing';
+import { dress } from '../instructions/dress';
 import { pieceShare } from '../store/progress';
 import { Prefs } from '../store/prefs';
 import { parseNumber } from '../store/text';
@@ -157,6 +158,7 @@ export class KnittingScreen {
     const drawing = pic(source, q.p, {
       id: 'k',
       w: width,
+      z: ZOOM,
       h: height - TOP,
       knit: { i: q.i, rc: q.rc },
     });
@@ -172,6 +174,7 @@ export class KnittingScreen {
         '<circle cx="0" cy="42" r="8.5" class="vd"/><path d="M0 42V35.5" class="vp"/></g></g></svg>';
     }
     box.querySelector('#kg')!.innerHTML = drawing.body;
+    dress(box, drawing);
     /* a smaller carriage on a phone, so it does not cover the needles */
     const m = width < 450 ? 0.62 : 1;
     const beside = right ? drawing.X(drawing.nw.r) + 42 * m : drawing.X(drawing.nw.l) - 42 * m;

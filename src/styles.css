@@ -1279,37 +1279,32 @@ details.in > summary {
   stroke: var(--acc);
   fill: none;
 }
-.pic .mk {
-  pointer-events: none;
-}
-.pic .dim > * {
-  fill: var(--stage);
+/* the shape of a piece until its fabric is knitted, then the fabric comes over it */
+.pic .waits polygon {
+  fill: var(--yarn);
   stroke: none;
-  opacity: 0.66;
 }
-.pic .mf {
-  fill: var(--acc);
-  opacity: 0.36;
+/* the section which is pointed at lies a little higher, the rest goes pale */
+.pic .fab {
+  transition: opacity 0.14s ease;
 }
-.pic .ms {
-  fill: var(--acc);
-  opacity: 0.13;
+.pic.lifted .fab {
+  opacity: 0.16;
 }
-.pic .mh {
-  stroke: var(--stage);
-  stroke-width: 3.6;
-  fill: none;
-  opacity: 0.7;
+.pic .lift {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.13s ease;
 }
-.pic .ml {
-  stroke: var(--acc);
-  stroke-width: 2.5;
-  fill: none;
+.pic .lift.on {
+  opacity: 1;
+  transform: translateY(-3px) scale(1.018);
 }
-.pic .mi {
-  stroke: var(--acc);
-  stroke-width: 2;
-  fill: none;
+.pic .lift.still {
+  transition: none;
+}
+.pic .lift > g {
+  filter: drop-shadow(0 1px 1px rgb(35 22 60 / 0.3)) drop-shadow(0 7px 8px rgb(35 22 60 / 0.3));
 }
 .pic .vz {
   fill: #6650a4;
@@ -2846,7 +2841,23 @@ td {
     order: 0;
   }
 }
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .pic .lift {
+    transition:
+      opacity 0.13s ease,
+      transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .pic .lift.still {
+    transition: none;
+  }
+  .pic .fresh image {
+    animation: appear 0.25s ease;
+  }
   #vozik {
     transition: transform 0.28s ease-in-out;
   }

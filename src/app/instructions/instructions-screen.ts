@@ -13,8 +13,9 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { cap1, intro, rc3, ria, table } from '../pattern';
 import { Workspace } from '../store/workspace';
 import { edges, pic, svgOf } from './drawing';
+import { dress } from './dress';
 import { facts, howTo, shownSteps, states, twin, usage } from './facts';
-import { mark, unmark } from './highlight';
+import { Highlight } from './highlight';
 import { plainText } from './plain-text';
 import { RowNumber } from '../ui/row-number';
 
@@ -33,6 +34,7 @@ export class InstructionsScreen {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('picture');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly highlight = new Highlight();
   private readonly width = signal(0);
   private readonly height = signal(0);
 
@@ -101,7 +103,10 @@ export class InstructionsScreen {
     /* a new drawing has no highlight */
     afterRenderEffect(() => {
       this.svg();
-      unmark(this.box().nativeElement);
+      const box = this.box().nativeElement;
+      const shown = this.drawing()?.shown;
+      this.highlight.on(box, shown);
+      if (shown) dress(box, shown, () => this.highlight.again());
     });
   }
 
@@ -150,30 +155,28 @@ export class InstructionsScreen {
   /* pointing at a step lights up its rows on the drawing, at a heading the whole section */
   point(event: Event) {
     const target = event.target as HTMLElement;
-    const box = this.box().nativeElement;
     const section = target.closest<HTMLElement>('.sec[data-i]');
     if (!section) {
-      unmark(box);
+      this.highlight.show(null);
       return;
     }
     const i = +section.dataset['i']!;
     const s = this.store.piece().secs[i];
     const step = target.closest<HTMLElement>('li[data-k]');
     const row = target.closest<HTMLElement>('tr[data-r]');
-    const shown = this.drawing()?.shown ?? null;
-    const piece = this.store.piece();
     if (step) {
       const q = shownSteps(s)[+step.dataset['k']!];
-      if (q) mark(box, shown, piece, i, q.a, q.b, q.on || []);
+      if (q) this.highlight.show([i, q.a, q.b]);
     } else if (row) {
-      mark(box, shown, piece, i, +row.dataset['r']!, +row.dataset['r']!);
+      const rc = +row.dataset['r']!;
+      this.highlight.show([i, rc, rc]);
     } else {
-      mark(box, shown, piece, i, s.rc0, s.rc1);
+      this.highlight.show([i, s.rc0, s.rc1]);
     }
   }
 
   leave(event: PointerEvent) {
-    if (event.pointerType !== 'touch') unmark(this.box().nativeElement);
+    if (event.pointerType !== 'touch') this.highlight.show(null);
   }
 
   async copy() {

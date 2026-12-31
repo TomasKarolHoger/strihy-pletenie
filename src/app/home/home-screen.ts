@@ -1,9 +1,19 @@
-import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { FeedbackButton } from '../feedback/feedback-button';
 import { compute, rc3 } from '../pattern';
-import { shape, svgOf } from '../instructions/drawing';
+import { pic, shape, svgOf } from '../instructions/drawing';
+import { dress } from '../instructions/dress';
 import { facts } from '../instructions/facts';
 import { position } from '../knitting/counter';
 import { GARMENTS } from '../store/choices';
@@ -56,6 +66,11 @@ export class HomeScreen {
       );
       observer.observe(box);
       onCleanup(() => observer.disconnect());
+    });
+    afterRenderEffect(() => {
+      const box = this.picture()?.nativeElement;
+      const shown = this.preview()?.shown;
+      if (box && shown) dress(box, shown);
     });
   }
 
@@ -112,13 +127,17 @@ export class HomeScreen {
     /* drawn to the shape of the room, so it can fill it */
     const { w, h } = this.room();
     const size = w ? { w: w / ZOOM, hmax: Math.max(200, h / ZOOM - 96) } : { w: 560, hmax: 420 };
-    const drawing = svgOf({ st: doc.st, res }, piece, { id: 'h', ...size });
+    const source = { st: doc.st, res };
+    const options = { id: 'h', z: ZOOM, ...size };
+    const shown = pic(source, piece, options);
+    const drawing = svgOf(source, piece, options, shown);
     return {
       id,
       name: doc.name,
       started,
       where,
       facts: facts(res, piece).slice(0, 4),
+      shown,
       drawing: this.sanitizer.bypassSecurityTrustHtml(drawing),
     };
   }

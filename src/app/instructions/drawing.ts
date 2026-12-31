@@ -3,6 +3,8 @@
  * Ported from the original tool; it returns SVG markup.
  */
 import { KIND, NOSIZE, SIGN, flat, fmt, och, onAll, pat, patAt, pl, rc3, sim } from '../pattern';
+import { pictures } from './loom';
+import type { Woven } from './loom';
 import type { Piece, Project, Section, ShapeEvent, SimRow, compute } from '../pattern';
 
 export interface Source {
@@ -18,6 +20,8 @@ export interface PicOptions {
   hmax?: number;
   h?: number;
   print?: boolean;
+  /** Another colour than the one of the yarn. */
+  tint?: string;
   /** Row counter position; the drawing then shows only what is knitted so far. */
   knit?: { i: number; rc: number };
 }
@@ -87,6 +91,8 @@ const mix = (a: string, b: string, t: number) => {
       .join('')
   );
 };
+/* this file is also read where there is no screen */
+const screenDots = () => (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1;
 const f1 = (x: number) => x.toFixed(1);
 /* obrysy častí v cm: x od stredu lôžka, y od začiatku pletenia. Každé pásmo vzoru má vlastnú mierku podľa svojej hustoty. */
 export function outline({ res }: Source, p: Piece) {
@@ -491,11 +497,29 @@ export function pic(source: Source, p: Piece, o: PicOptions) {
           );
       }
   }
-  const G: string[] = [];
-  for (const q of ol.parts) {
-    if (k && q.i > k.i) break;
-    for (const t of q.patches) G.push(poly(t));
-  }
+  const G: string[] = [],
+    shown = k ? ol.parts.filter((q) => q.i <= k.i) : ol.parts,
+    { woven, order } = o.print
+      ? { woven: null, order: null }
+      : pictures(ol.parts, {
+          yarn: st.yarn,
+          color: o.tint ?? st.col,
+          gauge: res.gp,
+          sc,
+          sy,
+          /* as fine as the screen, then the browser does not have to change its size */
+          res: (o.z ?? 1) * Math.min(3, screenDots()),
+        });
+  /* the sections of the piece as pictures of the real fabric */
+  const fabric = (list: Woven[]) =>
+    shown
+      .map(({ i }) => {
+        const m = list[i];
+        return `<image data-part="${i}" href="${m.url}" x="${X(m.x).toFixed(2)}" y="${Y(m.top).toFixed(2)}" width="${(m.w * sc).toFixed(2)}" height="${(m.h * sy).toFixed(2)}" preserveAspectRatio="none"/>`;
+      })
+      .join('');
+  if (woven) G.push(fabric(woven));
+  else for (const q of shown) G.push(`<g data-part="${q.i}">${q.patches.map(poly).join('')}</g>`);
   /* lôžko sa kreslí v mierke toho vzoru, ktorý sa práve pletie; na celom nákrese podľa najširšieho miesta */
   const sN = k ? p.secs[k.i] : null,
     wd = ol.parts.reduce((m, q) => (q.wide.cm > m.cm + 0.01 ? q.wide : m), ol.parts[0].wide);
@@ -528,7 +552,13 @@ export function pic(source: Source, p: Piece, o: PicOptions) {
       `<path d="${d}" stroke="${F.thread}" stroke-width="${f1(Math.min(2, sx * 0.5))}" opacity=".75"/>`,
     );
   }
-  svg.push(`<g class="fab"${k ? ` clip-path="url(#${id}c)"` : ''}>${G.join('')}</g>`, ...names);
+  /* a plain shape waits for its picture */
+  const waits =
+    order && !woven ? ` waits" style="--yarn:${mix(o.tint ?? st.col, '#000000', 0.24)}` : '';
+  svg.push(
+    `<g class="fab${waits}"${k ? ` clip-path="url(#${id}c)"` : ''}>${G.join('')}</g>`,
+    ...names,
+  );
   if (long) {
     const y = T + (hs * sc) / 2,
       w = (b - a) * sc,
@@ -609,8 +639,10 @@ export function pic(source: Source, p: Piece, o: PicOptions) {
         );
     }
   }
-  return { W, H, body: svg.join(''), X: XN, T, nw, ol, px: X, py: Y, right: W - PR + 6 };
+  return { W, H, body: svg.join(''), X: XN, T, nw, ol, woven, order, fabric, px: X, py: Y };
 }
+export type Drawing = ReturnType<typeof pic>;
+
 export const svgOf = (source: Source, p: Piece, o: PicOptions, q = pic(source, p, o)) => {
   const z = o.z || 1;
   return `<svg class="pic" viewBox="0 0 ${q.W} ${q.H}" width="${Math.round(q.W * z)}" height="${Math.round(q.H * z)}" role="img" aria-label="Nákres: ${esc(p.name)}, šírka ${fmt(p.w)} cm, výška ${fmt(p.h)} cm">${q.body}</svg>`;
