@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1798630622221,
+  "timestamp": 1798751207375,
   "index": "/strihy-pletenie/index.html",
   "assetGroups": [
     {
@@ -20,11 +20,12 @@
         "/strihy-pletenie/icons/icon-512.png",
         "/strihy-pletenie/icons/maskable-512.png",
         "/strihy-pletenie/index.html",
-        "/strihy-pletenie/main-3RMVW6U7.js",
+        "/strihy-pletenie/main-K3EYMZAS.js",
         "/strihy-pletenie/manifest.webmanifest",
         "/strihy-pletenie/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2",
         "/strihy-pletenie/media/figtree-latin-wght-normal-P4GXDL2C.woff2",
-        "/strihy-pletenie/styles-SYPNC37V.css"
+        "/strihy-pletenie/styles-24CQTLN6.css",
+        "/strihy-pletenie/worker-AMHZ772D.js"
       ],
       "patterns": []
     }
@@ -39,12 +40,13 @@
     "/strihy-pletenie/icons/icon-192.png": "8cad886be7350fe586216eaa135195ccac612b5c",
     "/strihy-pletenie/icons/icon-512.png": "35fe14af5fd87fff269ef1e90de975da108da78b",
     "/strihy-pletenie/icons/maskable-512.png": "66e5fc303a915644d78146ca247bcf52d5751b63",
-    "/strihy-pletenie/index.html": "99e4f6db0eea80e9198300327d711b88a9ff6215",
-    "/strihy-pletenie/main-3RMVW6U7.js": "c98e9c5955b46140e0c7932fb7cb15ad175b3c1b",
+    "/strihy-pletenie/index.html": "b18b69e89fddc714fb8445b1622dc6864520fe53",
+    "/strihy-pletenie/main-K3EYMZAS.js": "d7ec4b559c9a172a47eec9af0efc472d7af5b186",
     "/strihy-pletenie/manifest.webmanifest": "fa87bc1a6ca7a2c51f846f52bc141492568f6dc6",
     "/strihy-pletenie/media/figtree-latin-ext-wght-normal-INNMTIBM.woff2": "d76cfa280db6802955c1dae1d847095b57823f6d",
     "/strihy-pletenie/media/figtree-latin-wght-normal-P4GXDL2C.woff2": "aadba6ec183ffcbf3681d08deabb75b5cbe76fb6",
-    "/strihy-pletenie/styles-SYPNC37V.css": "c2c86df6a12c528a94868e1281d6c2cd12a3fd7c"
+    "/strihy-pletenie/styles-24CQTLN6.css": "0e99d855a438fe9bc974869819610f4bd9d62b5d",
+    "/strihy-pletenie/worker-AMHZ772D.js": "27e6df5f386ac31736528587c4228f1dd189f57d"
   },
   "navigationUrls": [
     {
